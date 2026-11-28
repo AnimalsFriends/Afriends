@@ -23,7 +23,6 @@ export const HeaderView = {
         <nav id="primary-nav" class="site-nav" aria-label="Principal" data-open="false">
           <ul>
             <li><a href="index.html#servicios">Servicios</a></li>
-            <li><a href="/servicios/">Catálogo</a></li>
             <li><a href="index.html#cotizador">Cotizador</a></li>
             <li><a href="#contacto">Contacto</a></li>
           </ul>

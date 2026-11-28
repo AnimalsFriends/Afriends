@@ -502,9 +502,3 @@ body.adm { padding-bottom: 7rem; font-size: 1rem; }
   }
 }
 
-
-.catalog-admin-form { display: grid; gap: 0.75rem; margin-block-start: 1rem; }
-.catalog-admin-form label { display: grid; gap: 0.25rem; }
-.catalog-admin-actions { display: flex; flex-wrap: wrap; gap: 0.5rem; margin-block: 0.5rem; }
-.catalog-preview-scroll { overflow-x: auto; }
-.catalog-preview-scroll iframe { display: block; height: 65vh; border: 1px solid currentColor; }
