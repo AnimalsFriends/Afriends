@@ -5,6 +5,17 @@
  */
 import { ServicesView } from "../views/ServicesView.js";
 import { mount } from "../utils/dom.js";
+import { db, isSupabaseConfigured } from "../services/supabase.js";
+
+const SERVICE_SLUGS = {
+  banos: "bano-y-peluqueria-canina",
+  colegio: "colegio-canino-con-ruta",
+  hotel: "hotel-canino",
+  peluqueria: "bano-y-peluqueria-canina",
+  guarderia: "guarderia-canina",
+  adiestramiento: "adiestramiento-canino",
+  veterinaria: "atencion-veterinaria",
+};
 
 export class HomeController {
   constructor({ servicesList }) {
@@ -14,6 +25,38 @@ export class HomeController {
   render({ categorias, negocio }) {
     mount(this.servicesList, ServicesView.cards(categorias, negocio.moneda));
     this.servicesList.setAttribute("aria-busy", "false");
+    if (categorias.length && isSupabaseConfigured()) void this.linkPublishedServices();
+  }
+
+  async linkPublishedServices() {
+    let entries;
+    try {
+      entries = await db.select("catalogo_publicado", "select=slug,paths");
+    } catch {
+      return;
+    }
+    if (!Array.isArray(entries)) return;
+
+    const byPath = new Map();
+    for (const entry of entries) {
+      if (typeof entry?.slug !== "string" || !/^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(entry.slug)) continue;
+      byPath.set(entry.slug, entry.slug);
+      for (const alias of Array.isArray(entry.paths) ? entry.paths : []) byPath.set(alias, entry.slug);
+    }
+
+    for (const card of this.servicesList.querySelectorAll("[data-category]")) {
+      const slug = byPath.get(SERVICE_SLUGS[card.dataset.category]);
+      const actions = card.querySelector(".card__actions");
+      if (!slug || !actions || actions.querySelector("[data-service-info]")) continue;
+
+      const link = card.ownerDocument.createElement("a");
+      link.className = "card__link";
+      link.dataset.serviceInfo = "";
+      link.href = `/servicios/${slug}/`;
+      link.textContent = "Más información →";
+      link.setAttribute("aria-label", `Más información sobre ${card.querySelector(".card__title").textContent}`);
+      actions.append(link);
+    }
   }
 
   renderError() {

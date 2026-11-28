@@ -67,7 +67,7 @@ function storageRequest(env, path, { authorization, method = "GET", body } = {})
 
 async function renderCached(origin, item, context) {
   const cache = globalThis.caches?.default;
-  const key = new Request(new URL(`/servicios/${item.slug}/?revision=${item.revision}`, origin));
+  const key = new Request(new URL(`/servicios/${item.slug}/?revision=${item.revision}&layout=quote`, origin));
   let markup;
   try { markup = await (await cache?.match(key))?.text(); } catch { /* caché opcional */ }
   if (markup === undefined) {

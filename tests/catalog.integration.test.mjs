@@ -3,6 +3,9 @@ import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
 import { PGlite } from "@electric-sql/pglite";
 import worker from "../worker.js";
+import { catalogQuoteState } from "../src/catalogQuote.js";
+import { SiteConfigModel } from "../src/models/SiteConfigModel.js";
+import { QuoteModel } from "../src/models/QuoteModel.js";
 
 const pilot = {
   title: "Colegio canino con ruta",
@@ -97,6 +100,9 @@ test("Publicación aislada desde Postgres hasta el Worker", async (t) => {
   const page = await get(path);
   assert.equal(page.status, 200);
   const markup = await page.text();
+  assert.match(markup, /Arma tu pedido/);
+  assert.match(markup, /src="\/src\/catalogQuote\.js"/);
+  assert.match(markup, /data-service-paths="colegio-canino-con-ruta/);
   assert.ok(markup.includes(`rel="canonical" href="${origin}${path}"`));
   assert.match(markup, /<h1>Colegio canino con ruta<\/h1>/);
   assert.match(markup, /wa\.me\/573123044174\?text=.*Colegio%20canino%20con%20ruta/);
@@ -132,4 +138,20 @@ test("Publicación aislada desde Postgres hasta el Worker", async (t) => {
   assert.equal((await get(path)).status, 503);
   assert.equal((await get(media)).status, 503);
   assert.equal((await get("/sitemap.xml")).status, 503);
+});
+
+test("el cotizador reutiliza la categoría asociada y permite consultas de fichas sin tarifa", () => {
+  const defaults = SiteConfigModel.fromDefaults();
+  const hotel = catalogQuoteState(defaults, ["hotel-canino"], "Hotel canino");
+  assert.equal(hotel.categorias[0].id, "hotel");
+  assert.equal(hotel.categorias[0].servicios, defaults.categorias.find(({ id }) => id === "hotel").servicios);
+  const school = catalogQuoteState(defaults, ["colegio-nuevo", "colegio-canino-con-ruta"], "Colegio canino");
+  assert.equal(school.categorias[0].id, "colegio");
+  const vet = catalogQuoteState(defaults, ["atencion-veterinaria"], "Atención veterinaria");
+  const option = vet.categorias[0];
+  const quote = new QuoteModel(vet);
+  quote.setService(option.id, option.servicios[0].id, true);
+  assert.equal(quote.items[0].price, null);
+  assert.match(decodeURIComponent(quote.url()), /Atención veterinaria/);
+  assert.equal(defaults.categorias.length + 1, vet.categorias.length);
 });
