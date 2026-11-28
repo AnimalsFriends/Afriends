@@ -61,12 +61,12 @@ const panelBody = (cat, currency) => {
 };
 
 export const QuoteView = {
-  render({ categorias, negocio }) {
+  render({ categorias, negocio, assetBase = "" }) {
     const currency = negocio.moneda || "COP";
     const tabs = categorias.map((c, i) => `
       <button type="button" role="tab" class="quote-tab" id="qt-${esc(c.id)}" data-quote-tab="${esc(c.id)}"
         aria-controls="qp-${esc(c.id)}" aria-selected="${i === 0}" tabindex="${i === 0 ? 0 : -1}">
-        <img class="quote-tab__icon" src="${esc(categoryIcon(c.id))}" alt="" width="24" height="24">${esc(withoutEmoji(c.pestana || c.tarjeta?.titulo || c.id))}
+        <img class="quote-tab__icon" src="${esc(assetBase + categoryIcon(c.id))}" alt="" width="24" height="24">${esc(withoutEmoji(c.pestana || c.tarjeta?.titulo || c.id))}
       </button>`).join("");
 
     const panels = categorias.map((c, i) => `
