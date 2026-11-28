@@ -5,3 +5,8 @@ SUPABASE_URL=https://TU-PROYECTO.supabase.co
 SUPABASE_SERVICE_KEY=pega-aqui-la-clave-service_role-o-secret
 TURNSTILE_SECRET=1x0000000000000000000000000000000AA
 IP_SALT=cualquier-texto-largo-y-aleatorio-para-pruebas
+
+# Usuario dedicado de Supabase Auth para descargar revisiones publicadas del catálogo.
+# Configurar app_metadata.catalogo_storage_reader = true, sin rol de empleado o admin.
+CATALOG_STORAGE_READER_EMAIL=
+CATALOG_STORAGE_READER_PASSWORD=
