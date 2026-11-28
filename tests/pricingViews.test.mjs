@@ -66,11 +66,18 @@ test("la portada enlaza solo fichas publicadas y conserva la ruta actual tras un
     };
   };
   const cards = ["colegio", "bano", "banos", "peluqueria", "hotel"].map(makeCard);
-  const home = new HomeController({ servicesList: { querySelectorAll: () => cards } });
+  let additionalCards;
+  const home = new HomeController({ servicesList: {
+    querySelectorAll: (selector) => selector === "[data-category]" ? cards : [],
+    insertAdjacentHTML: (_, html) => { additionalCards = html; },
+  } });
   const catalog = t.mock.method(db, "select", async () => [
     { slug: "colegio-con-transporte", paths: ["colegio-canino-con-ruta"] },
     { slug: "bano-y-peluqueria-canina", paths: [] },
     { slug: "//otro-sitio", paths: ["hotel-canino"] },
+    { slug: "guarderia-canina", paths: [], title: "Guardería canina" },
+    { slug: "adiestramiento-canino", paths: [], title: "Adiestramiento canino" },
+    { slug: "atencion-veterinaria", paths: [], title: "Atención veterinaria" },
   ]);
 
   await home.linkPublishedServices();
@@ -79,7 +86,11 @@ test("la portada enlaza solo fichas publicadas y conserva la ruta actual tras un
     ["/servicios/colegio-con-transporte/"], [], ["/servicios/bano-y-peluqueria-canina/"],
     ["/servicios/bano-y-peluqueria-canina/"], [],
   ]);
-  assert.deepEqual(catalog.mock.calls[0].arguments, ["catalogo_publicado", "select=slug,paths"]);
+  assert.deepEqual(catalog.mock.calls[0].arguments, ["catalogo_publicado", "select=slug,paths,title:content->>title"]);
+  for (const slug of ["guarderia-canina", "adiestramiento-canino", "atencion-veterinaria"]) {
+    assert.ok(additionalCards.includes(`href="/servicios/${slug}/"`));
+  }
+  assert.doesNotMatch(additionalCards, /colegio|otro-sitio/);
   catalog.mock.mockImplementation(async () => { throw new Error("Sin conexión"); });
   await assert.doesNotReject(home.linkPublishedServices());
   assert.match(ServicesView.cards([category("fijo", 10000)], "COP"), /href="#cotizador" data-goto-category="servicio"/);

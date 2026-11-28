@@ -62,6 +62,17 @@ const renderCard = (cat, currency) => {
 };
 
 export const ServicesView = {
+  extraCards(entries) {
+    return entries.map(({ slug, title }) => `
+      <li data-catalog-extra>
+        <article class="card">
+          <h3 class="card__title">${esc(title)}</h3>
+          <a class="card__link" data-service-info href="/servicios/${esc(slug)}/"
+            aria-label="Más información sobre ${esc(title)}">Más información →</a>
+        </article>
+      </li>`).join("");
+  },
+
   cards(categorias, currency) {
     if (!categorias.length) {
       return '<li class="state-msg">Pronto publicaremos nuestros servicios. ¡Escríbenos y te contamos todo!</li>';
