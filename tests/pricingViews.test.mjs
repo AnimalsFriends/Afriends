@@ -2,6 +2,8 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import { ServicesView } from "../src/views/ServicesView.js";
 import { AdminViews } from "../src/admin/views/adminViews.js";
+import { HomeController } from "../src/controllers/HomeController.js";
+import { db } from "../src/services/supabase.js";
 
 const category = (tipoPrecio, precio) => ({
   id: "servicio",
@@ -51,4 +53,34 @@ test("el panel permite clasificar el precio y solo solicita monto para precio fi
   assert.match(unknown, /value="gratis"/);
   assert.doesNotMatch(unknown, /class="adm-price"/);
   assert.match(fixed, /class="adm-price"/);
+});
+
+test("la portada enlaza solo fichas publicadas y conserva la ruta actual tras un cambio de slug", async (t) => {
+  const makeCard = (category) => {
+    const links = [];
+    const actions = { querySelector: () => links[0], append: (link) => links.push(link) };
+    return {
+      links, dataset: { category },
+      querySelector: (selector) => selector === ".card__actions" ? actions : { textContent: category },
+      ownerDocument: { createElement: () => ({ dataset: {}, setAttribute() {} }) },
+    };
+  };
+  const cards = ["colegio", "bano", "banos", "peluqueria", "hotel"].map(makeCard);
+  const home = new HomeController({ servicesList: { querySelectorAll: () => cards } });
+  const catalog = t.mock.method(db, "select", async () => [
+    { slug: "colegio-con-transporte", paths: ["colegio-canino-con-ruta"] },
+    { slug: "bano-y-peluqueria-canina", paths: [] },
+    { slug: "//otro-sitio", paths: ["hotel-canino"] },
+  ]);
+
+  await home.linkPublishedServices();
+  await home.linkPublishedServices();
+  assert.deepEqual(cards.map((card) => card.links.map((link) => link.href)), [
+    ["/servicios/colegio-con-transporte/"], [], ["/servicios/bano-y-peluqueria-canina/"],
+    ["/servicios/bano-y-peluqueria-canina/"], [],
+  ]);
+  assert.deepEqual(catalog.mock.calls[0].arguments, ["catalogo_publicado", "select=slug,paths"]);
+  catalog.mock.mockImplementation(async () => { throw new Error("Sin conexión"); });
+  await assert.doesNotReject(home.linkPublishedServices());
+  assert.match(ServicesView.cards([category("fijo", 10000)], "COP"), /href="#cotizador" data-goto-category="servicio"/);
 });
