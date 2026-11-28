@@ -82,7 +82,9 @@ test("Publicación aislada desde Postgres hasta el Worker", async (t) => {
   const env = {
     SUPABASE_URL: "http://isolated.invalid", SUPABASE_ANON_KEY: "local",
     CATALOG_STORAGE_READER_EMAIL: "reader@example.invalid", CATALOG_STORAGE_READER_PASSWORD: "local",
-    ASSETS: { fetch: () => new Response("<urlset></urlset>") },
+    ASSETS: { fetch: (request) => new URL(request.url).pathname === "/assets/img/services/colegio.jpg"
+      ? new Response(binary, { headers: { "Content-Type": "image/jpeg" } })
+      : new Response("<urlset></urlset>") },
   };
   const get = (path) => worker.fetch(new Request(origin + path), env);
   const path = "/servicios/colegio-canino-con-ruta/";
@@ -132,8 +134,17 @@ test("Publicación aislada desde Postgres hasta el Worker", async (t) => {
   assert.doesNotMatch(await (await get("/sitemap.xml")).text(), /colegio/);
   await edit(7, "publicar");
   assert.equal((await get("/servicios/colegio-con-transporte/")).status, 200);
+  await edit(8, "guardar", "colegio-con-transporte", pilot);
+  await edit(9, "publicar");
+  const fallback = await get(media);
+  assert.equal(fallback.status, 200);
+  assert.equal(fallback.headers.get("Content-Type"), "image/jpeg");
+  assert.deepEqual(Buffer.from(await fallback.arrayBuffer()), binary);
+  const fallbackPage = await (await get("/servicios/colegio-con-transporte/")).text();
+  assert.ok(fallbackPage.includes(`src="${media}"`));
+  assert.match(fallbackPage, /Perros jugando en el colegio canino/);
   await db.exec("update empleados set activo = false");
-  await assert.rejects(edit(8, "retirar"), /Permiso denegado/);
+  await assert.rejects(edit(10, "retirar"), /Permiso denegado/);
   unavailable = true;
   assert.equal((await get(path)).status, 503);
   assert.equal((await get(media)).status, 503);
