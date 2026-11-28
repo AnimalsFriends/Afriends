@@ -51,9 +51,16 @@ test("Publicación aislada desde Postgres hasta el Worker", async (t) => {
     ));
 
   let unavailable = false;
-  t.mock.method(globalThis, "fetch", async (url) => {
+  t.mock.method(globalThis, "fetch", async (url, options) => {
     if (unavailable) return new Response(null, { status: 503 });
-    const { searchParams } = new URL(url);
+    const { pathname, searchParams } = new URL(url);
+    if (pathname === "/auth/v1/token") return Response.json({ access_token: "storage-test-token", expires_in: 3600 });
+    if (pathname.startsWith("/storage/v1/")) {
+      assert.equal(options.headers.Authorization, "Bearer storage-test-token");
+      assert.match(pathname, new RegExp(`^/storage/v1/object/authenticated/afriends-catalogo-servicios/catalogo/${id}/`));
+      const body = photos.get(pathname.split("/").at(-1).replace(".jpg", ""));
+      return new Response(body ?? null, { status: body ? 200 : 404 });
+    }
     const { rows } = await asRole("anon", (tx) => {
       if (searchParams.has("id")) {
         return tx.query("select * from catalogo_publicado where id = $1", [searchParams.get("id").slice(3)]);
@@ -71,11 +78,8 @@ test("Publicación aislada desde Postgres hasta el Worker", async (t) => {
   const photos = new Map([[image, binary], [replacement, secondImage]]);
   const env = {
     SUPABASE_URL: "http://isolated.invalid", SUPABASE_ANON_KEY: "local",
+    CATALOG_STORAGE_READER_EMAIL: "reader@example.invalid", CATALOG_STORAGE_READER_PASSWORD: "local",
     ASSETS: { fetch: () => new Response("<urlset></urlset>") },
-    CATALOG_IMAGES: { get: async (key) => {
-      const body = photos.get(key.split("/").at(-1).replace(".jpg", ""));
-      return body ? { body } : null;
-    } },
   };
   const get = (path) => worker.fetch(new Request(origin + path), env);
   const path = "/servicios/colegio-canino-con-ruta/";

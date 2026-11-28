@@ -2,7 +2,6 @@
   "name": "afriends",
   "main": "./worker.js",
   "compatibility_date": "2026-10-18",
-  "r2_buckets": [{ "binding": "CATALOG_IMAGES", "bucket_name": "afriends-catalogo-servicios" }],
   "assets": {
     "directory": "./dist",
     "binding": "ASSETS",

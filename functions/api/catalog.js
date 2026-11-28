@@ -31,6 +31,40 @@ const redirect = (location) => new Response(null, {
 });
 const imageKey = (id, revision) => `catalogo/${id}/${revision}.jpg`;
 
+const imageBucket = "afriends-catalogo-servicios";
+
+let imageReaderSession;
+
+async function imageReaderAuthorization(env) {
+  const api = env.SUPABASE_URL || ENV.SUPABASE_URL;
+  const apikey = env.SUPABASE_ANON_KEY || ENV.SUPABASE_ANON_KEY;
+  const email = env.CATALOG_STORAGE_READER_EMAIL;
+  const password = env.CATALOG_STORAGE_READER_PASSWORD;
+  if (!email || !password) throw new Error("Faltan las credenciales de lectura");
+  if (imageReaderSession?.api === api && imageReaderSession.email === email
+    && imageReaderSession.expiresAt > Date.now() + 60_000) return imageReaderSession.authorization;
+  const result = await fetch(new URL("/auth/v1/token?grant_type=password", api), {
+    method: "POST", headers: { apikey, "Content-Type": "application/json" },
+    body: JSON.stringify({ email, password }), signal: AbortSignal.timeout(5000),
+  });
+  if (!result.ok) throw new Error("Inicio de sesión de lectura no disponible");
+  const { access_token, expires_in } = await result.json();
+  if (!access_token || !Number.isFinite(expires_in)) throw new Error("Sesión de lectura inválida");
+  imageReaderSession = { api, email, authorization: `Bearer ${access_token}`, expiresAt: Date.now() + expires_in * 1000 };
+  return imageReaderSession.authorization;
+}
+
+function storageRequest(env, path, { authorization, method = "GET", body } = {}) {
+  const api = env.SUPABASE_URL || ENV.SUPABASE_URL;
+  const apikey = env.SUPABASE_ANON_KEY || ENV.SUPABASE_ANON_KEY;
+  const route = method === "GET" ? "object/authenticated" : "object";
+  const headers = { apikey, Authorization: authorization };
+  if (body) headers["Content-Type"] = "image/jpeg";
+  return fetch(new URL(`/storage/v1/${route}/${imageBucket}/${path}`, api), {
+    method, headers, body, signal: AbortSignal.timeout(5000),
+  });
+}
+
 async function renderCached(origin, item, context) {
   const cache = globalThis.caches?.default;
   const key = new Request(new URL(`/servicios/${item.slug}/?revision=${item.revision}`, origin));
@@ -80,8 +114,15 @@ export async function serveCatalog(request, env, context) {
       const [item] = await published(env, { id: `eq.${id}`, limit: "1" });
       if (!item?.image_revision) response = notFound();
       else {
-        const asset = await env.CATALOG_IMAGES.get(imageKey(id, item.image_revision));
-        if (!asset) throw new Error("Imagen publicada inaccesible");
+        if (!validId.test(item.image_revision)) throw new Error("Revisión de imagen inválida");
+        let authorization = await imageReaderAuthorization(env);
+        let asset = await storageRequest(env, imageKey(id, item.image_revision), { authorization });
+        if (asset.status === 401) {
+          imageReaderSession = undefined;
+          authorization = await imageReaderAuthorization(env);
+          asset = await storageRequest(env, imageKey(id, item.image_revision), { authorization });
+        }
+        if (!asset.ok) throw new Error("Imagen publicada inaccesible");
         response = respond(asset.body, 200, "image/jpeg");
       }
     } else response = notFound();
@@ -120,8 +161,10 @@ export async function manageCatalogImage(request, env) {
     if (request.method === "GET") {
       const revision = params.get("revision") ?? "";
       if (!validId.test(revision)) return notFound();
-      const asset = await env.CATALOG_IMAGES.get(imageKey(id, revision));
-      return asset ? respond(asset.body, 200, "image/jpeg") : notFound();
+      const asset = await storageRequest(env, imageKey(id, revision), { authorization });
+      if (asset.status === 404 || asset.status === 400) return notFound();
+      if (!asset.ok) throw new Error("Imagen temporalmente inaccesible");
+      return respond(asset.body, 200, "image/jpeg");
     }
     if (request.headers.get("Content-Type") !== "image/jpeg" || !request.body) {
       return respond("Selecciona una imagen JPEG válida", 400);
@@ -144,9 +187,10 @@ export async function manageCatalogImage(request, env) {
       return respond("Selecciona una imagen JPEG válida", 400);
     }
     const revision = crypto.randomUUID();
-    await env.CATALOG_IMAGES.put(imageKey(id, revision), body.subarray(0, size), {
-      httpMetadata: { contentType: "image/jpeg" },
+    const stored = await storageRequest(env, imageKey(id, revision), {
+      authorization, method: "POST", body: body.subarray(0, size),
     });
+    if (!stored.ok) throw new Error("No se pudo almacenar la revisión");
     return respond(JSON.stringify({ revision }), 201, "application/json");
   } catch {
     return respond("No se pudo guardar la imagen. Intenta de nuevo.", 503);
