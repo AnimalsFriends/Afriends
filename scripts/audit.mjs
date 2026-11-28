@@ -12,6 +12,7 @@ import { readFile, readdir, stat } from "node:fs/promises";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { ENV } from "../src/config/env.js";
+import { catalogPath } from "../src/services/catalogView.js";
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const DIST = path.join(ROOT, "dist");
@@ -249,6 +250,8 @@ async function auditPages(baseDir, pageNames, label) {
     for (const m of html.matchAll(/<a\b[^>]*\shref="([^"]+)"/g)) {
       const href = m[1];
       if (/^(https?:|mailto:|tel:|javascript:|data:|blob:)/i.test(href) || href.startsWith("//")) continue;
+      // La ruta del catálogo se entrega desde el Worker y se valida en su prueba de integración.
+      if (href === catalogPath) continue;
       const target = localTarget(f, href);
       if (target.unsafe) { err(reportFile, `enlace fuera del paquete → ${href}`); continue; }
       const targetFile = path.join(baseDir, ...target.relative.split("/"));
