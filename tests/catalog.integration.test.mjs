@@ -158,6 +158,8 @@ test("el cotizador reutiliza la categoría asociada y permite consultas de ficha
   assert.equal(hotel.categorias[0].servicios, defaults.categorias.find(({ id }) => id === "hotel").servicios);
   const school = catalogQuoteState(defaults, ["colegio-nuevo", "colegio-canino-con-ruta"], "Colegio canino");
   assert.equal(school.categorias[0].id, "colegio");
+  assert.equal(catalogQuoteState(defaults, ["bano-canino"], "Baño canino").categorias[0].id, "banos");
+  assert.equal(catalogQuoteState(defaults, ["peluqueria-canina"], "Peluquería canina").categorias[0].id, "peluqueria");
   const vet = catalogQuoteState(defaults, ["atencion-veterinaria"], "Atención veterinaria");
   const option = vet.categorias[0];
   const quote = new QuoteModel(vet);

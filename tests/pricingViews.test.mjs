@@ -73,9 +73,12 @@ test("la portada enlaza solo fichas publicadas y conserva la ruta actual tras un
   } });
   const catalog = t.mock.method(db, "select", async () => [
     { slug: "colegio-con-transporte", paths: ["colegio-canino-con-ruta"] },
-    { slug: "bano-y-peluqueria-canina", paths: [] },
+    { slug: "bano-y-peluqueria-canina", paths: [], title: "Baño y peluquería canina" },
     { slug: "//otro-sitio", paths: ["hotel-canino"] },
-    { slug: "guarderia-canina", paths: [], title: "Guardería canina" },
+    { slug: "guarderia-canina", paths: [], title: "Guardería canina",
+      id: "11111111-2222-4333-8444-555555555555", description: "Cuidado diurno", },
+    { slug: "bano-canino", paths: [], title: "Baño canino" },
+    { slug: "peluqueria-canina", paths: [], title: "Peluquería canina" },
     { slug: "adiestramiento-canino", paths: [], title: "Adiestramiento canino" },
     { slug: "atencion-veterinaria", paths: [], title: "Atención veterinaria" },
   ]);
@@ -83,14 +86,17 @@ test("la portada enlaza solo fichas publicadas y conserva la ruta actual tras un
   await home.linkPublishedServices();
   await home.linkPublishedServices();
   assert.deepEqual(cards.map((card) => card.links.map((link) => link.href)), [
-    ["/servicios/colegio-con-transporte/"], [], ["/servicios/bano-y-peluqueria-canina/"],
-    ["/servicios/bano-y-peluqueria-canina/"], [],
+    ["/servicios/colegio-con-transporte/"], [], ["/servicios/bano-canino/"],
+    ["/servicios/peluqueria-canina/"], [],
   ]);
-  assert.deepEqual(catalog.mock.calls[0].arguments, ["catalogo_publicado", "select=slug,paths,title:content->>title"]);
+  assert.deepEqual(catalog.mock.calls[0].arguments, ["catalogo_publicado", "select=id,slug,paths,image_revision,image_alt,title:content->>title,description:content->>description"]);
   for (const slug of ["guarderia-canina", "adiestramiento-canino", "atencion-veterinaria"]) {
     assert.ok(additionalCards.includes(`href="/servicios/${slug}/"`));
   }
-  assert.doesNotMatch(additionalCards, /colegio|otro-sitio/);
+  assert.match(additionalCards, /Cuidado diurno/);
+  assert.ok(additionalCards.includes('src="/media/servicios/11111111-2222-4333-8444-555555555555/imagen.jpg"'));
+  assert.ok(additionalCards.includes('href="/servicios/guarderia-canina/#cotizador"'));
+  assert.doesNotMatch(additionalCards, /colegio|otro-sitio|bano-y-peluqueria-canina/);
   catalog.mock.mockImplementation(async () => { throw new Error("Sin conexión"); });
   await assert.doesNotReject(home.linkPublishedServices());
   assert.match(ServicesView.cards([category("fijo", 10000)], "COP"), /href="#cotizador" data-goto-category="servicio"/);

@@ -7,6 +7,7 @@
 import { esc } from "../utils/dom.js";
 import { formatMoney } from "../utils/format.js";
 import { SiteConfigModel } from "../models/SiteConfigModel.js";
+import { fallbackCatalogPhoto, imagePath, servicePath } from "../services/catalogView.js";
 import { PRICE_TYPE } from "../shared/pricing.js";
 
 const IMAGE_TONES = { banos: "bath", colegio: "school", hotel: "hotel", peluqueria: "groom" };
@@ -63,14 +64,28 @@ const renderCard = (cat, currency) => {
 
 export const ServicesView = {
   extraCards(entries) {
-    return entries.map(({ slug, title }) => `
+    return entries.map((entry) => {
+      const { id, slug, title, description, image_revision, image_alt } = entry;
+      const fallback = fallbackCatalogPhoto(entry);
+      const url = esc(servicePath(slug));
+      const media = (image_revision || fallback) && typeof id === "string" && /^[\da-f-]{36}$/i.test(id)
+        ? `<img class="service-card__image" src="${imagePath(id)}" alt="${esc(image_revision ? image_alt : fallback.alt)}"
+            width="${image_revision ? 800 : fallback.width}" height="${image_revision ? 600 : fallback.height}" loading="lazy" decoding="async">`
+        : "";
+      return `
       <li data-catalog-extra>
         <article class="card">
+          ${media}
           <h3 class="card__title">${esc(title)}</h3>
-          <a class="card__link" data-service-info href="/servicios/${esc(slug)}/"
-            aria-label="Más información sobre ${esc(title)}">Más información →</a>
+          ${description ? `<p class="card__text">${esc(description)}</p>` : ""}
+          <div class="card__actions">
+            <a class="card__link" href="${url}#cotizador" aria-label="Cotizar ${esc(title)}">Cotizar este servicio →</a>
+            <a class="card__link" data-service-info href="${url}"
+              aria-label="Más información sobre ${esc(title)}">Más información →</a>
+          </div>
         </article>
-      </li>`).join("");
+      </li>`;
+    }).join("");
   },
 
   cards(categorias, currency) {
