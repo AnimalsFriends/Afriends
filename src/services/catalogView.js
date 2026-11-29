@@ -13,6 +13,8 @@ const photo = (file, alt, width = 1280, height = 714) => ({
 const photos = new Map([
   ["colegio-canino-con-ruta", [photo("colegio", "Perros jugando en el colegio canino")]],
   ["hotel-canino", [photo("hotel", "Un perro descansa en el hotel canino")]],
+  ["bano-canino", [photo("banos", "Un perro durante su baño")]],
+  ["peluqueria-canina", [photo("peluqueria", "Un perro durante su sesión de peluquería")]],
   ["bano-y-peluqueria-canina", [
     photo("banos", "Un perro durante su baño"),
     photo("peluqueria", "Un perro durante su sesión de peluquería"),

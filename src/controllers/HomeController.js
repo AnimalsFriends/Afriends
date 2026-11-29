@@ -7,11 +7,12 @@ import { ServicesView } from "../views/ServicesView.js";
 import { mount } from "../utils/dom.js";
 import { db, isSupabaseConfigured } from "../services/supabase.js";
 
+const COMBINED_GROOMING_SLUG = "bano-y-peluqueria-canina";
 const SERVICE_SLUGS = {
-  banos: "bano-y-peluqueria-canina",
+  banos: "bano-canino",
   colegio: "colegio-canino-con-ruta",
   hotel: "hotel-canino",
-  peluqueria: "bano-y-peluqueria-canina",
+  peluqueria: "peluqueria-canina",
   guarderia: "guarderia-canina",
   adiestramiento: "adiestramiento-canino",
   veterinaria: "atencion-veterinaria",
@@ -31,7 +32,7 @@ export class HomeController {
   async linkPublishedServices() {
     let entries;
     try {
-      entries = await db.select("catalogo_publicado", "select=slug,paths,title:content->>title");
+      entries = await db.select("catalogo_publicado", "select=id,slug,paths,image_revision,image_alt,title:content->>title,description:content->>description");
     } catch {
       return;
     }
@@ -48,11 +49,18 @@ export class HomeController {
 
     const linked = new Set();
     for (const card of this.servicesList.querySelectorAll("[data-category]")) {
-      const slug = byPath.get(SERVICE_SLUGS[card.dataset.category]);
+      const { category } = card.dataset;
+      const combined = category === "banos" || category === "peluqueria";
+      const slug = byPath.get(SERVICE_SLUGS[category])
+        ?? (combined ? byPath.get(COMBINED_GROOMING_SLUG) : undefined);
       const actions = card.querySelector(".card__actions");
       if (!slug || !actions) continue;
       linked.add(slug);
-      if (actions.querySelector("[data-service-info]")) continue;
+      const existing = actions.querySelector("[data-service-info]");
+      if (existing) {
+        existing.href = `/servicios/${slug}/`;
+        continue;
+      }
 
       const link = card.ownerDocument.createElement("a");
       link.className = "card__link";
@@ -61,6 +69,10 @@ export class HomeController {
       link.textContent = "Más información →";
       link.setAttribute("aria-label", `Más información sobre ${card.querySelector(".card__title").textContent}`);
       actions.append(link);
+    }
+
+    if (linked.has(byPath.get(SERVICE_SLUGS.banos)) && linked.has(byPath.get(SERVICE_SLUGS.peluqueria))) {
+      linked.add(byPath.get(COMBINED_GROOMING_SLUG));
     }
 
     this.servicesList.querySelectorAll("[data-catalog-extra]").forEach((item) => item.remove());
