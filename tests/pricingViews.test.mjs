@@ -2,6 +2,8 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import { ServicesView } from "../src/views/ServicesView.js";
 import { AdminViews } from "../src/admin/views/adminViews.js";
+import { HomeController } from "../src/controllers/HomeController.js";
+import { db } from "../src/services/supabase.js";
 
 const category = (tipoPrecio, precio) => ({
   id: "servicio",
@@ -19,10 +21,27 @@ test("tarjetas públicas no presentan un precio desconocido como cero", () => {
 
   assert.match(unknown, /Precio por confirmar/);
   assert.doesNotMatch(unknown, /\$0 COP/);
-  assert.match(quote, /Por cotizar/);
+  assert.doesNotMatch(quote, /<strong>Por cotizar<\/strong>/);
+  assert.match(quote, /Cotizar este servicio/);
   assert.match(free, /Gratis/);
   assert.match(mixed, /Desde \$12\.000 COP/);
   assert.match(mixed, /Algunas opciones son por cotizar/);
+  assert.match(unknown, /Imagen ilustrativa pendiente/);
+  assert.match(unknown, /Cotizar este servicio/);
+});
+
+test("las cuatro categorías de servicio usan las fotografías ilustrativas proporcionadas", () => {
+  const cases = [
+    ["banos", "assets/img/services/banos.jpg"],
+    ["colegio", "assets/img/services/colegio.jpg"],
+    ["hotel", "assets/img/services/hotel.jpg"],
+    ["peluqueria", "assets/img/services/peluqueria.jpg"]
+  ];
+  for (const [id, src] of cases) {
+    const html = ServicesView.cards([{ ...category("cotizar", null), id }], "COP");
+    assert.match(html, new RegExp(`src="${src}"`));
+    assert.match(html, /alt="Imagen ilustrativa/);
+  }
 });
 
 test("el panel permite clasificar el precio y solo solicita monto para precio fijo", () => {
@@ -34,4 +53,51 @@ test("el panel permite clasificar el precio y solo solicita monto para precio fi
   assert.match(unknown, /value="gratis"/);
   assert.doesNotMatch(unknown, /class="adm-price"/);
   assert.match(fixed, /class="adm-price"/);
+});
+
+test("la portada enlaza solo fichas publicadas y conserva la ruta actual tras un cambio de slug", async (t) => {
+  const makeCard = (category) => {
+    const links = [];
+    const actions = { querySelector: () => links[0], append: (link) => links.push(link) };
+    return {
+      links, dataset: { category },
+      querySelector: (selector) => selector === ".card__actions" ? actions : { textContent: category },
+      ownerDocument: { createElement: () => ({ dataset: {}, setAttribute() {} }) },
+    };
+  };
+  const cards = ["colegio", "bano", "banos", "peluqueria", "hotel"].map(makeCard);
+  let additionalCards;
+  const home = new HomeController({ servicesList: {
+    querySelectorAll: (selector) => selector === "[data-category]" ? cards : [],
+    insertAdjacentHTML: (_, html) => { additionalCards = html; },
+  } });
+  const catalog = t.mock.method(db, "select", async () => [
+    { slug: "colegio-con-transporte", paths: ["colegio-canino-con-ruta"] },
+    { slug: "bano-y-peluqueria-canina", paths: [], title: "Baño y peluquería canina" },
+    { slug: "//otro-sitio", paths: ["hotel-canino"] },
+    { slug: "guarderia-canina", paths: [], title: "Guardería canina",
+      id: "11111111-2222-4333-8444-555555555555", description: "Cuidado diurno", },
+    { slug: "bano-canino", paths: [], title: "Baño canino" },
+    { slug: "peluqueria-canina", paths: [], title: "Peluquería canina" },
+    { slug: "adiestramiento-canino", paths: [], title: "Adiestramiento canino" },
+    { slug: "atencion-veterinaria", paths: [], title: "Atención veterinaria" },
+  ]);
+
+  await home.linkPublishedServices();
+  await home.linkPublishedServices();
+  assert.deepEqual(cards.map((card) => card.links.map((link) => link.href)), [
+    ["/servicios/colegio-con-transporte/"], [], ["/servicios/bano-canino/"],
+    ["/servicios/peluqueria-canina/"], [],
+  ]);
+  assert.deepEqual(catalog.mock.calls[0].arguments, ["catalogo_publicado", "select=id,slug,paths,image_revision,image_alt,title:content->>title,description:content->>description"]);
+  for (const slug of ["guarderia-canina", "adiestramiento-canino", "atencion-veterinaria"]) {
+    assert.ok(additionalCards.includes(`href="/servicios/${slug}/"`));
+  }
+  assert.match(additionalCards, /Cuidado diurno/);
+  assert.ok(additionalCards.includes('src="/media/servicios/11111111-2222-4333-8444-555555555555/imagen.jpg"'));
+  assert.ok(additionalCards.includes('href="/servicios/guarderia-canina/#cotizador"'));
+  assert.doesNotMatch(additionalCards, /colegio|otro-sitio|bano-y-peluqueria-canina/);
+  catalog.mock.mockImplementation(async () => { throw new Error("Sin conexión"); });
+  await assert.doesNotReject(home.linkPublishedServices());
+  assert.match(ServicesView.cards([category("fijo", 10000)], "COP"), /href="#cotizador" data-goto-category="servicio"/);
 });

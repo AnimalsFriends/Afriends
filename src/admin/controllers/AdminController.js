@@ -10,6 +10,7 @@ import { MensajesApi } from "../services/mensajesApi.js";
 import { GestionApi } from "../services/gestionApi.js";
 import { AdminViews } from "../views/adminViews.js";
 import { puedeEjecutarAccion, puedeVerModulo } from "../models/permissions.js";
+import { mountPublicCatalog } from "./PublicCatalogController.js";
 import { GestionController } from "./GestionController.js";
 import { RutasController } from "./RutasController.js";
 import { AgendaController } from "./AgendaController.js";
@@ -24,6 +25,7 @@ const $ = (id) => document.getElementById(id);
 export const identidadCambio = (anterior, actual) => anterior !== null && anterior !== actual;
 export const rolCambio = (anterior, actual) => anterior !== null && anterior !== actual;
 export const rolPanelAutorizado = (rol) => rol === "admin" || rol === "empleado";
+export const etiquetaUsuario = ({ perfil, autenticacion, email } = {}) => String(perfil || autenticacion || email || "").trim();
 
 export class AdminController {
   constructor() {
@@ -182,7 +184,13 @@ export class AdminController {
 
     if (this.remote) {
       $("adm-userbox").hidden = false;
-      $("adm-user").textContent = context?.nombre?.trim() || Auth.email;
+      const userLabel = $("adm-user");
+      userLabel.textContent = etiquetaUsuario({ autenticacion: Auth.name, email: Auth.email });
+      GestionApi.getProfileName(Auth.userId).then((profileName) => {
+        if (profileName && this.sessionIsCurrent(generation, identity)) {
+          userLabel.textContent = etiquetaUsuario({ perfil: profileName, autenticacion: Auth.name, email: Auth.email });
+        }
+      }).catch(() => {});
       if (this.role === "admin") {
         const result = await SiteConfigApi.fetch();
         if (!this.sessionIsCurrent(generation, identity)) return;
@@ -279,6 +287,20 @@ export class AdminController {
     const panel = $("adm-panel");
     if (this.tab === "negocio") panel.innerHTML = AdminViews.business(this.data);
     else if (this.tab === "servicios" && this.role === "empleado") panel.innerHTML = AdminViews.employeeServices(this.data);
+    else if (this.tab === "servicios" && this.role === "admin") {
+      const catalog = panel.querySelector("[data-public-catalog]") ?? document.createElement("section");
+      if (!catalog.hasAttribute("data-public-catalog")) {
+        catalog.setAttribute("data-public-catalog", "");
+        catalog.className = "adm-card";
+        catalog.innerHTML = `<h2>Fichas públicas</h2><p role="status"></p>
+          <div class="catalog-admin-actions" data-catalog-list></div>
+          <button class="adm-btn" type="button" data-catalog="new">Crear ficha</button>
+          <div data-catalog-editor></div>`;
+        mountPublicCatalog(catalog, () => this.data.categorias);
+      }
+      panel.innerHTML = AdminViews.services(this.data, this.openCat);
+      panel.prepend(catalog);
+    }
     else if (this.tab === "servicios") panel.innerHTML = AdminViews.services(this.data, this.openCat);
     else if (this.tab === "conversaciones") panel.innerHTML = AdminViews.conversaciones({ admin: this.role === "admin", empleados: this.empleados, empleadoId: this.conversacionEmpleadoId, mensajes: this.mensajes, error: this.mensajesError, userId: Auth.userId });
     else panel.innerHTML = AdminViews.leads({ leads: this.leads, filter: this.leadFilter, titles: this.serviceTitles(), error: this.leadsError });
@@ -406,7 +428,13 @@ export class AdminController {
       this.data = normalizeDraft(this.original); this.openCat = null; this.setDirty(true); this.render();
     });
 
-    $("adm-tabs").addEventListener("click", (e) => { const b = e.target.closest("[data-tab]"); if (b) this.setTab(b.dataset.tab); });
+    $("adm-tabs").addEventListener("click", (e) => {
+      const b = e.target.closest("[data-tab]");
+      if (b) {
+        this.setTab(b.dataset.tab);
+        if (window.matchMedia("(max-width: 900px)").matches) $("adm-navigation").open = false;
+      }
+    });
     $("adm-tabs").addEventListener("keydown", (e) => this.onTabKeys(e));
 
     const panel = $("adm-panel");

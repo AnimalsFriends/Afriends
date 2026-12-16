@@ -16,7 +16,7 @@ const note = (text, type = "info") => `<p class="adm-note adm-note--${type}">${t
 const tag = (text, type = "") => `<span class="adm-tag${type ? ` adm-tag--${type}` : ""}">${esc(text)}</span>`;
 const persona = (s, id) => s.mascotas.find((row) => row.id === id);
 const fotoMascota = (s, mascota, compacta = false) => {
-  const url = s.fotoUrls?.[mascota?.id];
+  const url = mascota?.fotoUrl || s.fotoUrls?.[mascota?.id];
   const nombre = mascota?.nombre || "Mascota";
   return url
     ? `<img class="adm-agenda-pet__photo${compacta ? " is-compact" : ""}" src="${esc(url)}" alt="Foto de ${esc(nombre)}" width="64" height="64">`
@@ -98,6 +98,9 @@ function tarjetaCita(s, cita, compacta = false) {
   const servicio = s.servicios.find((row) => row.codigo === cita.servicio_codigo);
   const estado = ESTADOS_CITA.find(([value]) => value === cita.estado)?.[1] ?? cita.estado;
   const choqueCorto = compacta && conflictosCita(cita, s.citas).length ? tag("Choque", "warn") : "";
+  const foto = mascota?.fotoUrl
+    ? `<img class="adm-agenda-pet__photo" src="${esc(mascota.fotoUrl)}" alt="Foto de ${esc(mascota.nombre)}" width="48" height="48">`
+    : `<span class="adm-agenda-pet__placeholder" role="img" aria-label="Foto de ${esc(mascota?.nombre ?? "la mascota")} no disponible">🐾</span>`;
   return `<article class="adm-agenda-event${compacta ? " adm-agenda-event--compact" : ""}${cita.estado === "cancelado" ? " is-off" : ""}">
     <div class="adm-agenda-pet">${fotoMascota(s, mascota, compacta)}<div class="adm-agenda-pet__copy"><div class="adm-row adm-between adm-wrapx"><b>${esc(mascota?.nombre ?? "Perro no disponible")}</b>${tag(estado, cita.estado === "listo" ? "ok" : cita.estado === "cancelado" ? "off" : "warn")}${choqueCorto}</div>
     <small><b>${esc(servicio?.nombre ?? "Servicio no disponible")}</b> · ${cita.inicio && cita.fin ? `${esc(horaTexto(cita.inicio))}–${esc(horaTexto(cita.fin))}` : "Horario por definir"}</small></div></div>
@@ -112,7 +115,7 @@ function tarjetaCita(s, cita, compacta = false) {
         </label>
         ${citaEnlaceWhatsapp(s, cita)}
         ${button("Editar", "agenda-editar-cita", ` data-id="${esc(cita.id)}"`)}`}
-      </div>` : ""}
+      </div>` : ""}</div></div>
   </article>`;
 }
 

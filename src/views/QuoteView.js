@@ -63,7 +63,7 @@ const panelBody = (cat, currency) => {
 };
 
 export const QuoteView = {
-  render({ categorias, negocio }) {
+  render({ categorias, negocio, assetBase = "" }) {
     const currency = negocio.moneda || "COP";
     const tabs = categorias.map((c, i) => `
       <button type="button" role="tab" class="quote-tab" id="qt-${esc(c.id)}" data-quote-tab="${esc(c.id)}"
@@ -96,6 +96,7 @@ export const QuoteView = {
         </div>
         <ul id="qs-list" class="quote-list"></ul>
         <p id="qs-total-row" class="quote-total" hidden><span id="qs-total-label">Total estimado</span> <strong id="qs-total" aria-live="polite"></strong></p>
+        <p id="qs-pending" class="quote-note" hidden></p>
         <p id="qs-note" class="quote-note">Precios de referencia en ${esc(currency)}. Te confirmamos disponibilidad y valor final por WhatsApp.</p>
         <p id="qs-status" class="form__status" role="status" aria-live="polite"></p>
         <a id="qs-wa" class="btn btn--primary" href="#cotizador" target="_blank" rel="noopener noreferrer" aria-disabled="true">Cotizar por WhatsApp</a>
