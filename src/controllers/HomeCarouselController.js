@@ -2,6 +2,31 @@
  * Carrusel accesible de la página principal.
  * No usa dependencias; pausa con hover/foco, controles manuales y movimiento reducido.
  */
+import { whatsappUrl } from "../utils/whatsapp.js";
+
+export function updateHomeCarouselQuotes({ categorias = [], negocio = {} }, root = document.querySelector("[data-carousel]")) {
+  if (!root) return;
+  const activeCategories = new Map(categorias.map((category) => [category.id, category]));
+  for (const slide of root.querySelectorAll("[data-carousel-service]")) {
+    const category = activeCategories.get(slide.dataset.carouselService);
+    const link = slide.querySelector("[data-carousel-quote]");
+    if (!link) continue;
+    if (!category) {
+      link.href = "#servicios";
+      link.textContent = "Ver servicios disponibles";
+      link.removeAttribute("target");
+      link.removeAttribute("rel");
+      continue;
+    }
+    const title = category.tarjeta?.titulo || category.tituloPanel || category.id;
+    const { saludo = "¡Hola! 🐾", cierre = "¿Me confirman disponibilidad por favor?" } = negocio.mensajeWhatsApp ?? {};
+    link.href = whatsappUrl(negocio.whatsapp, `${saludo}\nQuiero cotizar el servicio de *${title}*.\n${cierre}`) || "#cotizador";
+    link.textContent = `Cotizar ${title} por WhatsApp`;
+    link.target = "_blank";
+    link.rel = "noopener noreferrer";
+  }
+}
+
 export function initHomeCarousel(root = document.querySelector("[data-carousel]")) {
   if (!root) return () => {};
   const slides = [...root.querySelectorAll("[data-slide]")];

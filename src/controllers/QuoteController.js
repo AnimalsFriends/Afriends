@@ -7,7 +7,6 @@ import { QuoteModel } from "../models/QuoteModel.js";
 import { QuoteView } from "../views/QuoteView.js";
 import { formatMoney } from "../utils/format.js";
 import { mount } from "../utils/dom.js";
-import { PRICE_TYPE } from "../shared/pricing.js";
 
 export class QuoteController {
   constructor({ root, state }) {
@@ -27,6 +26,7 @@ export class QuoteController {
 
     this.list = this.root.querySelector("#qs-list");
     this.total = this.root.querySelector("#qs-total");
+    this.totalRow = this.root.querySelector("#qs-total-row");
     this.totalLabel = this.root.querySelector("#qs-total-label");
     this.note = this.root.querySelector("#qs-note");
     this.status = this.root.querySelector("#qs-status");
@@ -113,14 +113,14 @@ export class QuoteController {
   update() {
     const { items, total, currency, isEmpty, hasPricedItems, hasPartialTotal } = this.model;
     this.list.innerHTML = QuoteView.summaryItems(items, currency);
-    this.totalLabel.textContent = hasPartialTotal
-      ? hasPricedItems ? "Total estimado parcial" : "Total por confirmar"
-      : "Total estimado";
-    this.total.textContent = !items.length || hasPricedItems
-      ? formatMoney(total, currency)
-      : items.every((item) => item.tipoPrecio === PRICE_TYPE.QUOTE) ? "Por cotizar" : "Precio por confirmar";
-    this.note.textContent = hasPartialTotal
-      ? "El total parcial excluye servicios sin precio definido o por cotizar. Te confirmamos disponibilidad y valor final por WhatsApp."
+    this.totalRow.hidden = isEmpty || !hasPricedItems;
+    this.totalLabel.textContent = hasPartialTotal ? "Subtotal de servicios con precio" : "Total estimado";
+    this.total.textContent = formatMoney(total, currency);
+    const pendientes = items.filter((item) => item.price === null).map((item) => item.name);
+    this.note.textContent = hasPartialTotal && hasPricedItems
+      ? `Pendientes de cotizar: ${pendientes.join(", ")}. Te confirmamos esos valores por WhatsApp.`
+      : hasPartialTotal
+        ? `Estos servicios quedan pendientes de cotizar: ${pendientes.join(", ")}.`
       : `Precios de referencia en ${currency}. Te confirmamos disponibilidad y valor final por WhatsApp.`;
     this.wa.href = this.model.url() || "#cotizador";
     this.wa.setAttribute("aria-disabled", String(isEmpty || !this.model.url()));

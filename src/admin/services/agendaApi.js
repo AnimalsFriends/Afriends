@@ -32,7 +32,7 @@ export const AgendaApi={
    listaCompleta(`citas?select=id,mascota_id,empleado_id,servicio_codigo,fecha_servicio,inicio,fin,estado,notas,cita_empleados(empleado_id)&${filtro}&order=fecha_servicio.asc,inicio.asc.nullslast,id.asc`),
    RutasApi.reservasEntre(rango.inicio,rango.fin),
    listaCompleta("servicios?select=codigo,nombre,activo,orden&activo=eq.true&order=orden.asc,codigo.asc"),
-   listaCompleta("duenos?select=id,nombre,telefono,mascotas(id,nombre,dueno_id,activa)&order=nombre.asc,id.asc"),
+   listaCompleta("duenos?select=id,nombre,telefono,mascotas(id,nombre,raza,genero,tamano,foto_path,tipo_comida,comidas_por_dia,es_bravo,nota_comportamiento,esta_enfermo,detalle_enfermedad,toma_medicamentos,dueno_id,activa,medicamentos_mascota(id,medicamento,dosis,horario,activo,notas))&order=nombre.asc,id.asc"),
    listaCompleta("empleados?select=id,nombre&activo=eq.true&order=nombre.asc,id.asc")
   ]);
   return {citas:citas.map(normalizarCita),reservas,servicios,duenos,empleados,

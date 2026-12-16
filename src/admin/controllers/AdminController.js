@@ -91,6 +91,9 @@ export class AdminController {
     this.role = null;
     for (const id of ["adm-main", "adm-bar", "adm-userbox"]) $(id).hidden = true;
     $("adm-login").hidden = false;
+    $("adm-sidebar").dataset.open = "false";
+    $("adm-nav-toggle").setAttribute("aria-expanded", "false");
+    $("adm-nav-toggle").textContent = "Abrir secciones";
     const error = $("adm-login-error");
     error.hidden = !message;
     error.textContent = message || "";
@@ -179,7 +182,7 @@ export class AdminController {
 
     if (this.remote) {
       $("adm-userbox").hidden = false;
-      $("adm-user").textContent = Auth.email;
+      $("adm-user").textContent = context?.nombre?.trim() || Auth.email;
       if (this.role === "admin") {
         const result = await SiteConfigApi.fetch();
         if (!this.sessionIsCurrent(generation, identity)) return;
@@ -245,6 +248,11 @@ export class AdminController {
     if (this.tab === "finanzas" && tab !== "finanzas" && !this.finanzas.puedeSalir()) return;
     if (this.tab === "seguimiento" && tab !== "seguimiento" && !this.seguimiento.puedeSalir()) return;
     this.tab = tab;
+    if (window.matchMedia("(max-width: 54rem)").matches) {
+      $("adm-sidebar").dataset.open = "false";
+      $("adm-nav-toggle").setAttribute("aria-expanded", "false");
+      $("adm-nav-toggle").textContent = "Abrir secciones";
+    }
     document.querySelectorAll("[data-tab]").forEach((b) => {
       const active = b.dataset.tab === tab;
       b.setAttribute("aria-selected", String(active));
@@ -383,6 +391,12 @@ export class AdminController {
       this.sessionIdentity = null;
       this.showLogin();
     });
+    $("adm-nav-toggle").addEventListener("click", () => {
+      const open = $("adm-sidebar").dataset.open !== "true";
+      $("adm-sidebar").dataset.open = String(open);
+      $("adm-nav-toggle").setAttribute("aria-expanded", String(open));
+      $("adm-nav-toggle").textContent = open ? "Cerrar secciones" : "Abrir secciones";
+    });
 
     $("adm-save").addEventListener("click", () => this.save());
     $("adm-download").addEventListener("click", () => this.download());
@@ -419,9 +433,10 @@ export class AdminController {
   onTabKeys(event) {
     const tabs = [...document.querySelectorAll("[data-tab]:not([hidden])")];
     const index = tabs.indexOf(event.target.closest("[data-tab]"));
-    if (index < 0 || !["ArrowRight", "ArrowLeft"].includes(event.key)) return;
+    if (index < 0 || !["ArrowRight", "ArrowLeft", "ArrowDown", "ArrowUp"].includes(event.key)) return;
     event.preventDefault();
-    const next = tabs[(index + (event.key === "ArrowRight" ? 1 : -1) + tabs.length) % tabs.length];
+    const forward = event.key === "ArrowRight" || event.key === "ArrowDown";
+    const next = tabs[(index + (forward ? 1 : -1) + tabs.length) % tabs.length];
     this.setTab(next.dataset.tab);
     next.focus();
   }

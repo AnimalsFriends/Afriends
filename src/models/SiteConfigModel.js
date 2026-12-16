@@ -9,6 +9,7 @@ import { SITE_DEFAULTS } from "../config/site.defaults.js";
 import { db, isSupabaseConfigured } from "../services/supabase.js";
 import { slug } from "../utils/dom.js";
 import { normalizePrice } from "../shared/pricing.js";
+import { serviceMedia } from "../config/service-media.js";
 
 const isValid = (data) => Boolean(data && data.negocio && Array.isArray(data.categorias));
 
@@ -45,6 +46,7 @@ export class SiteConfigModel {
       .map((cat) => ({
         ...cat,
         id: slug(cat.id),
+        tarjeta: { ...serviceMedia(slug(cat.id)), ...(cat.tarjeta ?? {}) },
         servicios: (cat.servicios ?? [])
           .filter((svc) => svc && svc.activo !== false)
           .map((svc) => ({ ...svc, id: slug(svc.id), ...normalizePrice(svc) }))

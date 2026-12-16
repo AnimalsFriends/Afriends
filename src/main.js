@@ -10,13 +10,15 @@ import { LayoutController } from "./controllers/LayoutController.js";
 import { HomeController } from "./controllers/HomeController.js";
 import { SeoController } from "./controllers/SeoController.js";
 import { AnalyticsController } from "./controllers/AnalyticsController.js";
-import "./controllers/HomeCarouselController.js";
+import { updateHomeCarouselQuotes } from "./controllers/HomeCarouselController.js";
 
 const byId = (id) => document.getElementById(id);
 const page = document.body.dataset.page ?? "home";
 
 const layout = new LayoutController({ headerEl: byId("site-header"), footerEl: byId("site-footer") });
-layout.render(SiteConfigModel.fromDefaults());
+const defaultState = SiteConfigModel.fromDefaults();
+layout.render(defaultState);
+updateHomeCarouselQuotes(defaultState);
 new AnalyticsController().init();
 
 const home = page === "home" ? new HomeController({ servicesList: byId("services-list") }) : null;
@@ -30,6 +32,7 @@ const formModule = formRoot ? import("./controllers/ContactController.js") : nul
 try {
   const state = await SiteConfigModel.load();
   layout.render(state);
+  updateHomeCarouselQuotes(state);
   layout.showDebugBadge(state);
   home?.render(state);
   new SeoController().update(state);

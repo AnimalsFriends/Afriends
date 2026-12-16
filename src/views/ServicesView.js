@@ -23,7 +23,7 @@ const renderCard = (cat, currency) => {
   const hasUnknownPrice = cat.servicios.some((service) => service.tipoPrecio === PRICE_TYPE.UNKNOWN);
   const hasQuotePrice = cat.servicios.some((service) => service.tipoPrecio === PRICE_TYPE.QUOTE);
   const priceLabel = minPrice === null
-    ? (hasUnknownPrice ? "Precio por confirmar" : "Por cotizar")
+    ? (hasUnknownPrice ? "Precio por confirmar" : "")
     : minPrice === 0
       ? (hasOtherServices ? "Desde Gratis" : "Gratis")
       : `Desde ${formatMoney(minPrice, currency)}`;
@@ -37,11 +37,11 @@ const renderCard = (cat, currency) => {
   return `
     <li>
       <article class="card" data-category="${esc(cat.id)}">
-        <div class="card__icon" aria-hidden="true">${esc(t.icono)}</div>
+        <img class="card__image" src="${esc(t.image)}" alt="${esc(t.alt || `Servicio de ${t.titulo ?? cat.id}`)}" width="960" height="640" loading="lazy" decoding="async">
         <h3 class="card__title">${esc(t.titulo ?? cat.id)}</h3>
         <p class="card__text">${esc(t.descripcion)}</p>
         <ul class="card__list">${(t.puntos ?? []).map(renderBullet).join("")}</ul>
-        <p class="card__price"><strong>${esc(priceLabel)}</strong>${minPrice === null ? "" : unit}${priceNote ? ` <small>${esc(priceNote)}</small>` : ""}</p>
+        ${priceLabel ? `<p class="card__price"><strong>${esc(priceLabel)}</strong>${minPrice === null ? "" : unit}${priceNote ? ` <small>${esc(priceNote)}</small>` : ""}</p>` : ""}
         <a class="card__link" href="#cotizador" data-goto-category="${esc(cat.id)}" aria-label="Cotizar ${esc(t.titulo ?? cat.id)}">Cotizar este servicio →</a>
       </article>
     </li>`;

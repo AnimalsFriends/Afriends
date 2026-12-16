@@ -28,17 +28,18 @@ async function listaCompleta(path) {
 const primeraFila = async (promise) => (await promise)?.[0] ?? null;
 const escribir = (method, path, body, headers = REPRESENTACION) =>
   llamar(path, { method, headers, body: JSON.stringify(body) });
+const MASCOTA_PROYECCION = "id,nombre,raza,genero,tamano,foto_path,tipo_comida,comidas_por_dia,es_bravo,nota_comportamiento,esta_enfermo,detalle_enfermedad,toma_medicamentos,activa,dueno_id,medicamentos_mascota(id,medicamento,dosis,horario,activo,notas)";
 
 async function cargarMascotas() {
   try {
     return {
-      filas: await listaCompleta("mascotas?select=id,nombre,activa,dueno_id,es_mascota_propia&order=nombre.asc,id.asc"),
+      filas: await listaCompleta(`mascotas?select=${MASCOTA_PROYECCION},es_mascota_propia&order=nombre.asc,id.asc`),
       mascotasPropiasDisponible: true
     };
   }
   catch (error) {
     if (error.code !== "schema") throw error;
-    const filas = await listaCompleta("mascotas?select=id,nombre,activa,dueno_id&order=nombre.asc,id.asc");
+    const filas = await listaCompleta(`mascotas?select=${MASCOTA_PROYECCION}&order=nombre.asc,id.asc`);
     return { filas: filas.map((mascota) => ({ ...mascota, es_mascota_propia: false })), mascotasPropiasDisponible: false };
   }
 }
