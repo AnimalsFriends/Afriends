@@ -72,7 +72,7 @@ try {
       contactLink.href = contactUrl;
       contactLink.target = "_blank";
       contactLink.rel = "noopener noreferrer";
-      contactLink.textContent = "Escribir por WhatsApp →";
+      contactLink.textContent = "Contactar por WhatsApp";
       root.append(contactLink);
     }
   }
