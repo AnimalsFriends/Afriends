@@ -108,6 +108,7 @@ export class QuoteModel {
   get total() { return this.items.reduce((sum, item) => sum + (item.price ?? 0), 0); }
   get hasPricedItems() { return this.items.some((item) => item.price !== null); }
   get hasPartialTotal() { return this.items.some((item) => item.price === null); }
+  get pendingItems() { return this.items.filter((item) => item.price === null); }
   get isEmpty() { return this.selected.size === 0; }
 
   get currency() { return this.negocio.moneda || "COP"; }
@@ -123,15 +124,15 @@ export class QuoteModel {
             : formatMoney(i.price, this.currency);
       return `- ${i.name} (${price})`;
     }).join("\n");
-    const unpricedItems = this.items.filter((item) => item.price === null);
-    const total = this.hasPricedItems ? formatMoney(this.total, this.currency)
-      : unpricedItems.length && unpricedItems.every((item) => item.tipoPrecio === PRICE_TYPE.QUOTE) ? "Por cotizar"
-        : this.hasPartialTotal ? "Precio por confirmar"
-          : formatMoney(this.total, this.currency);
-    const totalLabel = this.hasPartialTotal && this.hasPricedItems ? "Subtotal de servicios con precio" : "Total estimado";
-    const pendingNames = unpricedItems.map((item) => item.name).join(", ");
-    const note = this.hasPartialTotal && this.hasPricedItems ? `\nPendiente de cotizar: ${pendingNames}.` : "";
-    return `${saludo}\n${who} agendar servicios${pet}.\n\n*Servicios y detalles seleccionados:*\n${lines}\n\n*${totalLabel}:* ${total}.${note}\n\n${cierre}`;
+    const pricedTotal = this.hasPricedItems
+      ? `\n\n*${this.hasPartialTotal ? "Subtotal de servicios con precio" : "Total estimado"}:* ${formatMoney(this.total, this.currency)}.`
+      : this.pendingItems.length && this.pendingItems.every((item) => item.tipoPrecio === PRICE_TYPE.QUOTE)
+        ? "\n\n*Total estimado:* Por cotizar."
+        : "";
+    const pending = this.pendingItems.length
+      ? `\n*Pendiente${this.pendingItems.length === 1 ? "" : "s"} de cotizar:* ${this.pendingItems.map((item) => item.name).join(", ")}.`
+      : "";
+    return `${saludo}\n${who} agendar servicios${pet}.\n\n*Servicios y detalles seleccionados:*\n${lines}${pricedTotal}${pending}\n\n${cierre}`;
   }
 
   /** Enlace a WhatsApp con el pedido ("" si no hay número). Sin servicios: enlace al chat sin texto. */

@@ -1,14 +1,48 @@
 import { esc } from "../utils/dom.js";
 import { whatsappUrl } from "../utils/whatsapp.js";
 
-const business = "Animal’s Friends";
+const business = "Animal Friends";
 export const catalogPath = "/servicios/";
 export const servicePath = (slug) => `${catalogPath}${slug}/`;
 export const imagePath = (id) => `/media/servicios/${id}/imagen.jpg`;
 
-const image = (item) => item.image_revision
-  ? `<img class="catalog-image" src="${esc(imagePath(item.id))}" alt="${esc(item.image_alt)}" width="800" height="600">`
-  : "";
+const photo = (file, alt, width = 1280, height = 714) => ({
+  path: `/assets/img/services/${file}.jpg`, alt, width, height,
+});
+
+const photos = new Map([
+  ["colegio-canino-con-ruta", [photo("colegio", "Perros jugando en el colegio canino")]],
+  ["hotel-canino", [photo("hotel", "Un perro descansa en el hotel canino")]],
+  ["bano-canino", [photo("banos", "Un perro durante su baño")]],
+  ["peluqueria-canina", [photo("peluqueria", "Un perro durante su sesión de peluquería")]],
+  ["bano-y-peluqueria-canina", [
+    photo("banos", "Un perro durante su baño"),
+    photo("peluqueria", "Un perro durante su sesión de peluquería"),
+  ]],
+  ["guarderia-canina", [photo("guarderia-canina", "Una cuidadora acompaña a dos perros al aire libre", 832, 832)]],
+  ["adiestramiento-canino", [photo("adiestramiento-canino", "Una entrenadora ofrece un premio a un perro sentado", 832, 832)]],
+  ["atencion-veterinaria", [photo("atencion-veterinaria", "Una veterinaria examina a un perro con un estetoscopio", 832, 832)]],
+]);
+
+function servicePhotos(item) {
+  for (const slug of [item.slug, ...(item.paths ?? [])]) {
+    if (photos.has(slug)) return photos.get(slug);
+  }
+  return [];
+}
+
+export function fallbackCatalogPhoto(item) {
+  return servicePhotos(item)[0];
+}
+
+const renderImage = (src, alt, width, height, eager) =>
+  `<img class="catalog-image" src="${esc(src)}" alt="${esc(alt)}" width="${width}" height="${height}"${eager ? "" : ' loading="lazy"'} decoding="async">`;
+
+function image(item, eager = false) {
+  const fallback = fallbackCatalogPhoto(item);
+  if (item.image_revision) return renderImage(imagePath(item.id), item.image_alt, 800, 600, eager);
+  return fallback ? renderImage(imagePath(item.id), fallback.alt, fallback.width, fallback.height, eager) : "";
+}
 
 export function serviceContent(item, previewImage) {
   const { title, description, includes, conditions, faq } = item.content;
@@ -17,7 +51,9 @@ export function serviceContent(item, previewImage) {
   return `<article>
     <h1>${esc(title)}</h1>
     <p>${esc(description)}</p>
-    ${previewImage ?? image(item)}
+    ${previewImage ?? image(item, true)}
+    ${previewImage === undefined ? servicePhotos(item).slice(1)
+      .map(({ path, alt, width, height }) => renderImage(path, alt, width, height, false)).join("") : ""}
     ${includes.length ? `<section><h2>Qué incluye</h2><ul>${list(includes)}</ul></section>` : ""}
     <section><h2>Cómo solicitarlo</h2>
       <p>${esc(item.content.request)}</p>
@@ -33,7 +69,7 @@ function catalogQuote(item, isEditorPreview) {
   return `<section id="cotizador" class="section" aria-labelledby="cotizador-titulo">
     <div class="section-head">
       <span class="eyebrow">Cotizador</span>
-      <h2 id="cotizador-titulo">Arma tu pedido</h2>
+      <h2 id="cotizador-titulo">Selecciona los servicios para tu mascota</h2>
       <p>Elige los servicios, mira el total estimado y resérvalos por WhatsApp. Te confirmamos disponibilidad y precio final.</p>
     </div>
     ${isEditorPreview ? '<p class="state-msg">El cotizador se habilita en la ficha publicada.</p>' : `
@@ -48,10 +84,12 @@ function catalogQuote(item, isEditorPreview) {
 export function renderCatalog(origin, items, item, previewImage) {
   const isEditorPreview = previewImage !== undefined;
   const heading = item?.content.title ?? "Servicios para mascotas en Chía";
-  const description = item?.content.description ?? "Consulta los servicios de Animal’s Friends en Chía, Cundinamarca.";
+  const description = item?.content.description ?? "Consulta los servicios de Animal Friends en Chía, Cundinamarca.";
   const title = `${heading} | ${business}`;
   const canonical = new URL(item ? servicePath(item.slug) : catalogPath, origin).href;
-  const media = item?.image_revision ? new URL(imagePath(item.id), origin).href : "";
+  const fallback = item && fallbackCatalogPhoto(item);
+  const media = item && !isEditorPreview && (item.image_revision || fallback) ? new URL(imagePath(item.id), origin).href : "";
+  const alt = item?.image_revision ? item.image_alt : fallback?.alt;
   const crumbs = item
     ? `<a href="${catalogPath}">Servicios</a><span aria-current="page">${esc(heading)}</span>`
     : '<span aria-current="page">Servicios</span>';
@@ -69,7 +107,7 @@ export function renderCatalog(origin, items, item, previewImage) {
 <meta property="og:type" content="website"><meta property="og:title" content="${esc(title)}">
 <meta property="og:description" content="${esc(description)}"><meta property="og:url" content="${esc(canonical)}">
 <meta name="twitter:card" content="${media ? "summary_large_image" : "summary"}">
-${media ? `<meta property="og:image" content="${esc(media)}"><meta property="og:image:alt" content="${esc(item.image_alt)}">` : ""}
+${media ? `<meta property="og:image" content="${esc(media)}"><meta property="og:image:alt" content="${esc(alt)}">` : ""}
 <link rel="icon" href="/favicon.ico">
 <link rel="stylesheet" href="/assets/css/tokens.css"><link rel="stylesheet" href="/assets/css/base.css">
 <link rel="stylesheet" href="/assets/css/layout.css"><link rel="stylesheet" href="/assets/css/components.css">
@@ -80,7 +118,7 @@ ${media ? `<meta property="og:image" content="${esc(media)}"><meta property="og:
 <a href="${item ? "#cotizador" : "/#cotizador"}">Cotizador</a>
 </div></header>
 <main class="container catalog-main"><nav class="catalog-crumbs" aria-label="Ruta de navegación"><a href="/">Inicio</a>${crumbs}</nav>${content}${item ? catalogQuote(item, isEditorPreview) : ""}</main>
-<footer class="container catalog-footer"><strong>${business}</strong><address>Calle 1 Sur #5-47, Chía, Cundinamarca<br><a href="tel:+573123044174">312 304 4174</a></address></footer>
+<footer class="container catalog-footer"><strong>${business}</strong><address>Chía, Cundinamarca<br><a href="tel:+573123044174">312 304 4174</a></address></footer>
 ${item && !isEditorPreview ? '<script type="module" src="/src/catalogQuote.js"></script>' : ""}
 </body></html>`;
 }

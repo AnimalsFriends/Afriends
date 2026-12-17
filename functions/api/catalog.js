@@ -1,5 +1,5 @@
 import { ENV } from "../../src/config/env.js";
-import { catalogPath, renderCatalog, servicePath } from "../../src/services/catalogView.js";
+import { catalogPath, fallbackCatalogPhoto, renderCatalog, servicePath } from "../../src/services/catalogView.js";
 
 const slugPattern = "[a-z0-9]+(?:-[a-z0-9]+)*";
 const detailPattern = new RegExp(`^/servicios/(${slugPattern})/?$`);
@@ -67,7 +67,7 @@ function storageRequest(env, path, { authorization, method = "GET", body } = {})
 
 async function renderCached(origin, item, context) {
   const cache = globalThis.caches?.default;
-  const key = new Request(new URL(`/servicios/${item.slug}/?revision=${item.revision}&layout=quote`, origin));
+  const key = new Request(new URL(`/servicios/${item.slug}/?revision=${item.revision}&layout=quote-photos`, origin));
   let markup;
   try { markup = await (await cache?.match(key))?.text(); } catch { /* caché opcional */ }
   if (markup === undefined) {
@@ -112,8 +112,16 @@ export async function serveCatalog(request, env, context) {
     } else if (mediaPattern.test(pathname)) {
       const [, id] = pathname.match(mediaPattern);
       const [item] = await published(env, { id: `eq.${id}`, limit: "1" });
-      if (!item?.image_revision) response = notFound();
-      else {
+      if (!item) response = notFound();
+      else if (!item.image_revision) {
+        const fallback = fallbackCatalogPhoto(item);
+        if (!fallback) response = notFound();
+        else {
+          const asset = await env.ASSETS.fetch(new Request(new URL(fallback.path, origin)));
+          if (!asset.ok) throw new Error("Foto del servicio inaccesible");
+          response = respond(asset.body, 200, "image/jpeg");
+        }
+      } else {
         if (!validId.test(item.image_revision)) throw new Error("Revisión de imagen inválida");
         let authorization = await imageReaderAuthorization(env);
         let asset = await storageRequest(env, imageKey(id, item.image_revision), { authorization });

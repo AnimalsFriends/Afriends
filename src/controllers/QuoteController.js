@@ -7,7 +7,6 @@ import { QuoteModel } from "../models/QuoteModel.js";
 import { QuoteView } from "../views/QuoteView.js";
 import { formatMoney } from "../utils/format.js";
 import { mount } from "../utils/dom.js";
-import { PRICE_TYPE } from "../shared/pricing.js";
 
 export class QuoteController {
   constructor({ root, state }) {

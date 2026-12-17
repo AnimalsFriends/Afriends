@@ -6,6 +6,8 @@ const categoryOptions = {
   "guarderia-canina": ["guarderia"],
   "colegio-canino-con-ruta": ["colegio"],
   "hotel-canino": ["hotel"],
+  "bano-canino": ["banos"],
+  "peluqueria-canina": ["peluqueria"],
   "bano-y-peluqueria-canina": ["banos", "peluqueria"],
   "adiestramiento-canino": ["adiestramiento", "entrenamiento"],
   "atencion-veterinaria": ["veterinaria"],

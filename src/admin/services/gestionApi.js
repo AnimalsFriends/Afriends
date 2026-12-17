@@ -66,7 +66,7 @@ export const GestionApi = {
 
   /** Contexto resuelto por las funciones SQL; nunca se infiere desde el correo. */
   async contextoActual() {
-    if (await this.esAdmin()) return { rol: "admin", empleadoId: null };
+    const esAdmin = await this.esAdmin();
     const response = await authed(rest("rpc/empleado_actual_id"), {
       method: "POST", headers: { "Content-Type": "application/json" }, body: "{}"
     });
@@ -75,7 +75,9 @@ export const GestionApi = {
     if (response.status === 403) throw new ApiError("perm");
     if (!response.ok) throw new ApiError("fail");
     const empleadoId = await response.json();
-    return empleadoId ? { rol: "empleado", empleadoId } : null;
+    if (!empleadoId) return null;
+    const perfil = (await llamar(`empleados?id=eq.${uuid(empleadoId)}&select=id,nombre,rol&limit=1`))?.[0];
+    return perfil ? { rol: esAdmin ? "admin" : "empleado", empleadoId, nombre: perfil.nombre || null } : null;
   },
 
   /* ------------------------------ dueños ------------------------------ */

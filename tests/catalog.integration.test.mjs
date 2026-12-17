@@ -82,7 +82,9 @@ test("Publicación aislada desde Postgres hasta el Worker", async (t) => {
   const env = {
     SUPABASE_URL: "http://isolated.invalid", SUPABASE_ANON_KEY: "local",
     CATALOG_STORAGE_READER_EMAIL: "reader@example.invalid", CATALOG_STORAGE_READER_PASSWORD: "local",
-    ASSETS: { fetch: () => new Response("<urlset></urlset>") },
+    ASSETS: { fetch: (request) => new URL(request.url).pathname === "/assets/img/services/colegio.jpg"
+      ? new Response(binary, { headers: { "Content-Type": "image/jpeg" } })
+      : new Response("<urlset></urlset>") },
   };
   const get = (path) => worker.fetch(new Request(origin + path), env);
   const path = "/servicios/colegio-canino-con-ruta/";
@@ -100,7 +102,7 @@ test("Publicación aislada desde Postgres hasta el Worker", async (t) => {
   const page = await get(path);
   assert.equal(page.status, 200);
   const markup = await page.text();
-  assert.match(markup, /Arma tu pedido/);
+  assert.match(markup, /Selecciona los servicios para tu mascota/);
   assert.match(markup, /src="\/src\/catalogQuote\.js"/);
   assert.match(markup, /data-service-paths="colegio-canino-con-ruta/);
   assert.ok(markup.includes(`rel="canonical" href="${origin}${path}"`));
@@ -132,8 +134,17 @@ test("Publicación aislada desde Postgres hasta el Worker", async (t) => {
   assert.doesNotMatch(await (await get("/sitemap.xml")).text(), /colegio/);
   await edit(7, "publicar");
   assert.equal((await get("/servicios/colegio-con-transporte/")).status, 200);
+  await edit(8, "guardar", "colegio-con-transporte", pilot);
+  await edit(9, "publicar");
+  const fallback = await get(media);
+  assert.equal(fallback.status, 200);
+  assert.equal(fallback.headers.get("Content-Type"), "image/jpeg");
+  assert.deepEqual(Buffer.from(await fallback.arrayBuffer()), binary);
+  const fallbackPage = await (await get("/servicios/colegio-con-transporte/")).text();
+  assert.ok(fallbackPage.includes(`src="${media}"`));
+  assert.match(fallbackPage, /Perros jugando en el colegio canino/);
   await db.exec("update empleados set activo = false");
-  await assert.rejects(edit(8, "retirar"), /Permiso denegado/);
+  await assert.rejects(edit(10, "retirar"), /Permiso denegado/);
   unavailable = true;
   assert.equal((await get(path)).status, 503);
   assert.equal((await get(media)).status, 503);
@@ -147,6 +158,8 @@ test("el cotizador reutiliza la categoría asociada y permite consultas de ficha
   assert.equal(hotel.categorias[0].servicios, defaults.categorias.find(({ id }) => id === "hotel").servicios);
   const school = catalogQuoteState(defaults, ["colegio-nuevo", "colegio-canino-con-ruta"], "Colegio canino");
   assert.equal(school.categorias[0].id, "colegio");
+  assert.equal(catalogQuoteState(defaults, ["bano-canino"], "Baño canino").categorias[0].id, "banos");
+  assert.equal(catalogQuoteState(defaults, ["peluqueria-canina"], "Peluquería canina").categorias[0].id, "peluqueria");
   const vet = catalogQuoteState(defaults, ["atencion-veterinaria"], "Atención veterinaria");
   const option = vet.categorias[0];
   const quote = new QuoteModel(vet);

@@ -64,7 +64,7 @@ const jsonLd = (id, obj) => `  <script type="application/ld+json" id="${id}">${J
 const text = (value) => String(value ?? "").replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
 const staticServices = (currentState) => (currentState.categorias ?? []).filter((cat) => cat.activa !== false).map((cat) => `
         <li class="card service-card" data-static-service="${text(cat.id)}">
-          <article><span class="service-card__icon" aria-hidden="true">${text(cat.tarjeta?.icono)}</span>
+          <article>${cat.tarjeta?.icono ? `<span class="service-card__icon" aria-hidden="true">${text(cat.tarjeta.icono)}</span>` : ""}
             <h3>${text(cat.tarjeta?.titulo ?? cat.id)}</h3>
             <p>${text(cat.tarjeta?.descripcion)}</p>
             ${cat.tarjeta?.puntos?.length ? `<ul>${cat.tarjeta.puntos.map((point) => `<li>${text(typeof point === "string" ? point : point.texto)}</li>`).join("")}</ul>` : ""}
@@ -115,7 +115,7 @@ for (const page of PAGES) {
       `  <meta property="og:image:type" content="image/png">`,
       `  <meta property="og:image:width" content="1200">`,
       `  <meta property="og:image:height" content="630">`,
-      `  <meta property="og:image:alt" content="Animal Friends: cuidamos a tu peludito con amor, respeto y alegría">`
+      `  <meta property="og:image:alt" content="Animal Friends: servicios de cuidado y bienestar para mascotas en Chía">`
     );
   }
   seo.push(`  <meta name="twitter:card" content="${SITE_URL ? "summary_large_image" : "summary"}">`,

@@ -48,7 +48,7 @@ test("gratis, cotizar y precio sin definir se mantienen distintos en el total y 
   assert.match(q.message(), /- Gratis \(Gratis\)/);
   assert.match(q.message(), /- Cotizar \(Por cotizar\)/);
   assert.match(q.message(), /\*Subtotal de servicios con precio:\* \$25\.000 COP\./);
-  assert.match(q.message(), /Pendiente de cotizar: Cotizar, Por confirmar\./);
+  assert.match(q.message(), /\*Pendientes de cotizar:\* Cotizar, Por confirmar\./);
 });
 
 test("un pedido compuesto solo por servicios por cotizar no se presenta como total cero", () => {
@@ -103,7 +103,7 @@ test("el pedido sigue el orden del catálogo", () => {
 test("mensaje de WhatsApp: nombres opcionales y total", () => {
   const q = fresh();
   q.setService("banos", "bano-normal", true);
-  assert.match(q.message(), /^¡Hola! Qué alegría saludarte 🐾\.\nQuiero agendar servicios\./);
+  assert.match(q.message(), /^¡Hola! Gracias por comunicarte con Animal Friends\.\nQuiero agendar servicios\./);
   q.setNames({ cliente: "Ana", mascota: "Max" });
   const m = q.message();
   assert.match(m, /Mi nombre es \*Ana\* y quiero agendar servicios para mi peludito \*Max\*\./);

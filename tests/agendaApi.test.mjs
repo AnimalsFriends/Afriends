@@ -26,7 +26,7 @@ test("carga citas que cruzan el rango visible y reservas de hotel de la semana",
   assert.ok(llamadas.some(({ url }) => /citas\?select=\*,cita_empleados/.test(url) && url.includes("fecha_servicio.gte.2026-10-12") && url.includes("fecha_servicio.lt.2026-10-19")));
   assert.ok(llamadas.some(({ url }) => /reservas_hotel\?.*entrada=lt\.2026-10-19.*salida=gt\.2026-10-12/.test(url)));
   assert.ok(llamadas.some(({ url }) => /servicios\?.*activo=eq\.true/.test(url)));
-  assert.ok(llamadas.some(({ url }) => /mascotas\?select=id,nombre,activa,dueno_id,es_mascota_propia,foto_path/.test(url)), "las mascotas conservan el path de su foto");
+  assert.ok(llamadas.some(({ url }) => /mascotas\?select=.*foto_path/.test(url)), "las mascotas conservan el path de su foto");
 });
 
 test("la agenda del empleado usa RLS y solicita solo su proyección de lectura", async () => {

@@ -7,6 +7,7 @@
 import { esc } from "../utils/dom.js";
 import { formatMoney } from "../utils/format.js";
 import { SiteConfigModel } from "../models/SiteConfigModel.js";
+import { fallbackCatalogPhoto, imagePath, servicePath } from "../services/catalogView.js";
 import { PRICE_TYPE } from "../shared/pricing.js";
 
 const IMAGE_TONES = { banos: "bath", colegio: "school", hotel: "hotel", peluqueria: "groom" };
@@ -31,7 +32,7 @@ const renderCard = (cat, currency) => {
   const hasUnknownPrice = cat.servicios.some((service) => service.tipoPrecio === PRICE_TYPE.UNKNOWN);
   const hasQuotePrice = cat.servicios.some((service) => service.tipoPrecio === PRICE_TYPE.QUOTE);
   const priceLabel = minPrice === null
-    ? (hasUnknownPrice ? "Precio por confirmar" : "Por cotizar")
+    ? (hasUnknownPrice ? "Precio por confirmar" : "")
     : minPrice === 0
       ? (hasOtherServices ? "Desde Gratis" : "Gratis")
       : `Desde ${formatMoney(minPrice, currency)}`;
@@ -43,9 +44,11 @@ const renderCard = (cat, currency) => {
         ? "Algunas opciones son por cotizar."
         : "";
   const image = SERVICE_IMAGES[cat.id];
-  const media = image
-    ? `<img class="service-card__image" src="${image.src}" alt="${image.alt}" width="1280" height="714" loading="lazy" decoding="async">`
-    : `<div class="service-card__image service-card__image--${esc(IMAGE_TONES[cat.id] || "bath")}" role="img" aria-label="Imagen ilustrativa pendiente para ${esc(t.titulo ?? cat.id)}"><span>Imagen ilustrativa pendiente</span></div>`;
+  const imageSrc = t.image || image?.src;
+  const imageAlt = t.alt || image?.alt || `Imagen ilustrativa de ${t.titulo ?? cat.id}`;
+  const media = imageSrc
+    ? `<img class="card__image" src="${esc(imageSrc)}" alt="${esc(imageAlt)}" width="1280" height="714" loading="lazy" decoding="async">`
+    : `<div class="card__image card__image--placeholder card__image--${esc(IMAGE_TONES[cat.id] || "bath")}" role="img" aria-label="Imagen ilustrativa pendiente para ${esc(t.titulo ?? cat.id)}"><span>Imagen ilustrativa pendiente</span></div>`;
   return `
     <li>
       <article class="card" data-category="${esc(cat.id)}">
@@ -53,18 +56,41 @@ const renderCard = (cat, currency) => {
         <h3 class="card__title">${esc(t.titulo ?? cat.id)}</h3>
         <p class="card__text">${esc(t.descripcion)}</p>
         <ul class="card__list">${(t.puntos ?? []).map(renderBullet).join("")}</ul>
-        ${minPrice !== null || hasUnknownPrice ? `<p class="card__price"><strong>${esc(priceLabel)}</strong>${minPrice === null ? "" : unit}${priceNote ? ` <small>${esc(priceNote)}</small>` : ""}</p>` : ""}
-        <div class="card__actions">
-          <a class="card__link" href="#cotizador" data-goto-category="${esc(cat.id)}" aria-label="Cotizar ${esc(t.titulo ?? cat.id)}">Cotizar este servicio →</a>
-        </div>
+        ${priceLabel ? `<p class="card__price"><strong>${esc(priceLabel)}</strong>${minPrice === null ? "" : unit}${priceNote ? ` <small>${esc(priceNote)}</small>` : ""}</p>` : ""}
+        <a class="card__link" href="#cotizador" data-goto-category="${esc(cat.id)}" aria-label="Cotizar ${esc(t.titulo ?? cat.id)}">Cotizar servicio</a>
       </article>
     </li>`;
 };
 
 export const ServicesView = {
+  extraCards(entries) {
+    return entries.map((entry) => {
+      const { id, slug, title, description, image_revision, image_alt } = entry;
+      const fallback = fallbackCatalogPhoto(entry);
+      const url = esc(servicePath(slug));
+      const media = (image_revision || fallback) && typeof id === "string" && /^[\da-f-]{36}$/i.test(id)
+        ? `<img class="service-card__image" src="${imagePath(id)}" alt="${esc(image_revision ? image_alt : fallback.alt)}"
+            width="${image_revision ? 800 : fallback.width}" height="${image_revision ? 600 : fallback.height}" loading="lazy" decoding="async">`
+        : "";
+      return `
+      <li data-catalog-extra>
+        <article class="card">
+          ${media}
+          <h3 class="card__title">${esc(title)}</h3>
+          ${description ? `<p class="card__text">${esc(description)}</p>` : ""}
+          <div class="card__actions">
+            <a class="card__link" href="${url}#cotizador" aria-label="Cotizar ${esc(title)}">Cotizar servicio</a>
+            <a class="card__link" data-service-info href="${url}"
+              aria-label="Más información sobre ${esc(title)}">Ver detalles del servicio</a>
+          </div>
+        </article>
+      </li>`;
+    }).join("");
+  },
+
   cards(categorias, currency) {
     if (!categorias.length) {
-      return '<li class="state-msg">Pronto publicaremos nuestros servicios. ¡Escríbenos y te contamos todo!</li>';
+      return '<li class="state-msg">Estamos actualizando nuestro catálogo. Escríbenos y te compartiremos las opciones disponibles.</li>';
     }
     return categorias.map((cat) => renderCard(cat, currency)).join("");
   }

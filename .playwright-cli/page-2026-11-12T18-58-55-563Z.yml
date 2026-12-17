@@ -1,0 +1,147 @@
+- generic [active] [ref=e1]:
+  - link "Saltar al contenido" [ref=e2] [cursor=pointer]:
+    - /url: "#contenido"
+  - banner [ref=e3]:
+    - generic [ref=e4]:
+      - link "Animal Friends, ir al inicio" [ref=e5] [cursor=pointer]:
+        - /url: index.html
+        - img "Animal Friends" [ref=e6]
+      - navigation "Principal" [ref=e7]:
+        - list [ref=e8]:
+          - listitem [ref=e9]:
+            - link "Servicios" [ref=e10] [cursor=pointer]:
+              - /url: index.html#servicios
+          - listitem [ref=e11]:
+            - link "Cotizador" [ref=e12] [cursor=pointer]:
+              - /url: index.html#cotizador
+          - listitem [ref=e13]:
+            - link "Contacto" [ref=e14] [cursor=pointer]:
+              - /url: "#contacto"
+        - link "Cotizar por WhatsApp" [ref=e15] [cursor=pointer]:
+          - /url: index.html#cotizador
+  - main [ref=e16]:
+    - region "Conoce Animals Friends" [ref=e17]:
+      - article [ref=e19]:
+        - img "Dos perros jugando felices sobre el césped" [ref=e20]
+        - paragraph [ref=e21]: Amigos para toda la vida
+        - generic [ref=e22]:
+          - heading "Cuidamos a tu peludito con amor, respeto y alegría" [level=1] [ref=e23]
+          - paragraph [ref=e24]: Un espacio para jugar, descubrir y sentirse como en casa.
+          - link "Conoce nuestros servicios" [ref=e25] [cursor=pointer]:
+            - /url: "#servicios"
+      - generic "Controles del carrusel" [ref=e26]:
+        - button "Imagen anterior" [ref=e27] [cursor=pointer]: ‹
+        - group "Elegir imagen" [ref=e28]:
+          - button "Mostrar imagen 1" [ref=e29] [cursor=pointer]
+          - button "Mostrar imagen 2" [ref=e30] [cursor=pointer]
+          - button "Mostrar imagen 3" [ref=e31] [cursor=pointer]
+        - button "Imagen siguiente" [ref=e32] [cursor=pointer]: ›
+        - button "Pausar carrusel" [ref=e33] [cursor=pointer]
+    - region "Todo lo que tu amigo necesita, en un solo lugar" [ref=e34]:
+      - generic [ref=e35]:
+        - generic [ref=e36]: Nuestros servicios
+        - heading "Todo lo que tu amigo necesita, en un solo lugar" [level=2] [ref=e37]
+        - paragraph [ref=e38]: Elige lo que más le consiente. Los precios son de referencia y te confirmamos por WhatsApp.
+      - list [ref=e39]:
+        - listitem [ref=e40]:
+          - article [ref=e41]:
+            - text: 🛁
+            - heading "Baños para Perros" [level=3] [ref=e42]
+            - paragraph [ref=e43]: Higiene profunda con productos adaptados a su tipo de pelaje y piel.
+            - list [ref=e44]:
+              - listitem [ref=e45]: Baño medicado
+              - listitem [ref=e46]: Baño normal
+              - listitem [ref=e47]: Limpieza de oídos
+              - listitem [ref=e48]: Deslanados
+              - listitem [ref=e49]: Corte de uñas
+        - listitem [ref=e50]:
+          - article [ref=e51]:
+            - text: 🎓
+            - heading "Colegio Canino" [level=3] [ref=e52]
+            - paragraph [ref=e53]: Espacios seguros de socialización y aprendizaje con transporte incluido.
+            - list [ref=e54]:
+              - listitem [ref=e55]: Ruta Canina segura
+              - listitem [ref=e56]: Socialización guiada
+              - listitem [ref=e57]: Actividades cognitivas
+        - listitem [ref=e58]:
+          - article [ref=e59]:
+            - text: 🏨
+            - heading "Hotel para Mascotas" [level=3] [ref=e60]
+            - paragraph [ref=e61]: El segundo hogar de tu peludito cuando sales de viaje, con atención 24/7.
+            - list [ref=e62]:
+              - listitem [ref=e63]: Alojamiento cómodo
+              - listitem [ref=e64]: Monitoreo y fotos diarias
+              - listitem [ref=e65]: Zonas verdes amplias
+        - listitem [ref=e66]:
+          - article [ref=e67]:
+            - text: ✂️
+            - heading "Peluquería Canina" [level=3] [ref=e68]
+            - paragraph [ref=e69]: Estética especializada según la raza y estilo que prefieras para tu amigo.
+            - list [ref=e70]:
+              - listitem [ref=e71]: Corte según raza
+              - listitem [ref=e72]: Estética profesional
+              - listitem [ref=e73]: Desenredado delicado
+      - link "Ver opciones de servicio" [ref=e75] [cursor=pointer]:
+        - /url: "#cotizador"
+    - region "Arma tu pedido" [ref=e76]:
+      - generic [ref=e77]:
+        - generic [ref=e78]: Cotizador
+        - heading "Arma tu pedido" [level=2] [ref=e79]
+        - paragraph [ref=e80]: Elige los servicios, mira el total estimado y resérvalos por WhatsApp. Te confirmamos disponibilidad y precio final.
+      - paragraph [ref=e82]: Cargando cotizador…
+    - region "Cuéntanos sobre tu peludito" [ref=e83]:
+      - generic [ref=e84]:
+        - generic [ref=e85]: Escríbenos
+        - heading "Cuéntanos sobre tu peludito" [level=2] [ref=e86]
+        - paragraph [ref=e87]: Déjanos tus datos y te contactamos para confirmar disponibilidad y precio.
+      - paragraph [ref=e89]: Cargando formulario…
+  - contentinfo [ref=e90]:
+    - generic [ref=e91]:
+      - generic [ref=e92]:
+        - generic [ref=e93]:
+          - paragraph [ref=e94]:
+            - strong [ref=e95]: Animal Friends
+          - paragraph
+        - generic [ref=e96]:
+          - heading "Horarios de atención" [level=2] [ref=e97]
+          - list [ref=e98]:
+            - listitem [ref=e99]: "Lunes a Sábado: 8:00 AM – 6:00 PM"
+            - listitem [ref=e100]: "Hotel Canino: Abierto 24/7"
+        - generic [ref=e101]:
+          - heading "Contacto" [level=2] [ref=e102]
+          - list [ref=e103]:
+            - listitem [ref=e104]:
+              - text: "WhatsApp:"
+              - link "+57 312 3044174" [ref=e105] [cursor=pointer]:
+                - /url: https://wa.me/573123044174?text=%C2%A1Hola!%20Qu%C3%A9%20alegr%C3%ADa%20saludarte%20%F0%9F%90%BE.%20Quisiera%20m%C3%A1s%20informaci%C3%B3n%20sobre%20sus%20servicios.
+            - listitem [ref=e106]:
+              - link "petcommunity.133@gmail.com" [ref=e107] [cursor=pointer]:
+                - /url: mailto:petcommunity.133@gmail.com
+            - listitem [ref=e108]: Chía, Cundinamarca, Colombia
+        - generic [ref=e109]:
+          - heading "Información legal" [level=2] [ref=e110]
+          - list [ref=e111]:
+            - listitem [ref=e112]:
+              - link "Aviso legal" [ref=e113] [cursor=pointer]:
+                - /url: aviso-legal.html
+            - listitem [ref=e114]:
+              - link "Política de privacidad" [ref=e115] [cursor=pointer]:
+                - /url: politica-privacidad.html
+            - listitem [ref=e116]:
+              - link "Política de cookies" [ref=e117] [cursor=pointer]:
+                - /url: politica-cookies.html
+            - listitem [ref=e118]:
+              - button "Configurar cookies y privacidad" [ref=e119] [cursor=pointer]
+      - paragraph [ref=e120]: © 2026 Animal Friends. Todos los derechos reservados.
+  - link "Escríbenos por WhatsApp (se abre en una pestaña nueva)" [ref=e121] [cursor=pointer]:
+    - /url: https://wa.me/573123044174?text=%C2%A1Hola!%20Qu%C3%A9%20alegr%C3%ADa%20saludarte%20%F0%9F%90%BE.%20Quisiera%20m%C3%A1s%20informaci%C3%B3n%20sobre%20sus%20servicios.
+  - region "Tu privacidad importa 🍪" [ref=e124]:
+    - heading "Tu privacidad importa 🍪" [level=2] [ref=e125]
+    - paragraph [ref=e126]:
+      - text: Usamos almacenamiento necesario para que el sitio funcione. Si aceptas, activaremos la medición de Google Analytics administrada desde Google Tag Manager. Si rechazas, no se cargará el contenedor. Consulta nuestra
+      - link "Política de cookies" [ref=e127] [cursor=pointer]:
+        - /url: politica-cookies.html
+      - text: .
+    - generic [ref=e128]:
+      - button "Rechazar opcionales" [ref=e129] [cursor=pointer]
+      - button "Aceptar opcionales" [ref=e130] [cursor=pointer]

@@ -15,6 +15,28 @@ const button = (text, action, attrs = "", cls = "adm-btn--ghost") =>
 const note = (text, type = "info") => `<p class="adm-note adm-note--${type}">${text}</p>`;
 const tag = (text, type = "") => `<span class="adm-tag${type ? ` adm-tag--${type}` : ""}">${esc(text)}</span>`;
 const persona = (s, id) => s.mascotas.find((row) => row.id === id);
+const fotoMascota = (s, mascota, compacta = false) => {
+  const url = mascota?.fotoUrl || s.fotoUrls?.[mascota?.id];
+  const nombre = mascota?.nombre || "Mascota";
+  return url
+    ? `<img class="adm-agenda-pet__photo${compacta ? " is-compact" : ""}" src="${esc(url)}" alt="Foto de ${esc(nombre)}" width="64" height="64">`
+    : `<span class="adm-agenda-pet__placeholder${compacta ? " is-compact" : ""}" role="img" aria-label="Foto de ${esc(nombre)} no disponible">${esc(nombre.slice(0, 1).toUpperCase() || "A")}</span>`;
+};
+const dato = (label, value) => value !== null && value !== undefined && value !== ""
+  ? `<div><dt>${esc(label)}</dt><dd>${esc(value)}</dd></div>` : "";
+const detalleMascota = (mascota) => {
+  if (!mascota) return "";
+  const medicamentos = (mascota.medicamentos_mascota ?? []).filter((item) => item.activo !== false)
+    .map((item) => [item.medicamento, item.dosis, item.horario].filter(Boolean).join(" · ")).join("; ");
+  const cuidados = [
+    dato("Raza", mascota.raza), dato("Género", mascota.genero), dato("Tamaño", mascota.tamano),
+    dato("Alimentación", mascota.tipo_comida), dato("Comidas al día", mascota.comidas_por_dia),
+    dato("Comportamiento", mascota.es_bravo ? (mascota.nota_comportamiento || "Requiere manejo preventivo") : mascota.nota_comportamiento),
+    dato("Salud", mascota.esta_enfermo ? (mascota.detalle_enfermedad || "Condición registrada") : "Sin condición reportada"),
+    dato("Medicamentos", medicamentos || (mascota.toma_medicamentos ? "Tiene medicación registrada" : "No reporta medicamentos"))
+  ].filter(Boolean).join("");
+  return cuidados ? `<details class="adm-agenda-detail"><summary>Ver datos de cuidado</summary><dl>${cuidados}</dl></details>` : "";
+};
 const fechaTexto = (fecha, options = { weekday: "long", day: "numeric", month: "long" }) =>
   new Date(`${fecha}T12:00:00-05:00`).toLocaleDateString("es-CO", { ...options, timeZone: "America/Bogota" });
 const horaTexto = (valor) => valor ? new Date(valor).toLocaleTimeString("es-CO", {
@@ -80,10 +102,11 @@ function tarjetaCita(s, cita, compacta = false) {
     ? `<img class="adm-agenda-pet__photo" src="${esc(mascota.fotoUrl)}" alt="Foto de ${esc(mascota.nombre)}" width="48" height="48">`
     : `<span class="adm-agenda-pet__placeholder" role="img" aria-label="Foto de ${esc(mascota?.nombre ?? "la mascota")} no disponible">🐾</span>`;
   return `<article class="adm-agenda-event${compacta ? " adm-agenda-event--compact" : ""}${cita.estado === "cancelado" ? " is-off" : ""}">
-    <div class="adm-agenda-pet">${foto}<div class="adm-agenda-pet__info"><div class="adm-row adm-between adm-wrapx"><b>${esc(mascota?.nombre ?? "Perro no disponible")}</b>${tag(estado, cita.estado === "listo" ? "ok" : cita.estado === "cancelado" ? "off" : "warn")}${choqueCorto}</div>
-    <small>${esc(servicio?.nombre ?? "Servicio no disponible")} · ${cita.inicio && cita.fin ? `${esc(horaTexto(cita.inicio))}–${esc(horaTexto(cita.fin))}` : "Horario por definir"}</small>
+    <div class="adm-agenda-pet">${fotoMascota(s, mascota, compacta)}<div class="adm-agenda-pet__copy"><div class="adm-row adm-between adm-wrapx"><b>${esc(mascota?.nombre ?? "Perro no disponible")}</b>${tag(estado, cita.estado === "listo" ? "ok" : cita.estado === "cancelado" ? "off" : "warn")}${choqueCorto}</div>
+    <small><b>${esc(servicio?.nombre ?? "Servicio no disponible")}</b> · ${cita.inicio && cita.fin ? `${esc(horaTexto(cita.inicio))}–${esc(horaTexto(cita.fin))}` : "Horario por definir"}</small></div></div>
     ${!compacta ? `<small>${esc(dueno?.nombre ?? "Dueño no disponible")}${nombresEmpleados.length ? ` · ${esc(nombresEmpleados.join(", "))}` : " · Sin empleado"}</small>
       ${cita.notas ? `<small>${esc(cita.notas)}</small>` : ""}
+      ${detalleMascota(mascota)}
       ${avisoChoques(cita, s)}
       <div class="adm-row adm-wrapx">
         ${s.isEmpleado ? citaEnlaceWhatsapp(s, cita) : `
@@ -99,8 +122,8 @@ function tarjetaCita(s, cita, compacta = false) {
 function reservaEnDia(s, reserva, fecha) {
   if (reserva.estado === "cancelada" || !(reserva.entrada <= fecha && fecha < reserva.salida)) return "";
   const mascota = persona(s, reserva.mascota_id);
-  return `<div class="adm-agenda-hotel"><b>Hotel · ${esc(mascota?.nombre ?? "Perro no disponible")}</b>
-    <small>${esc(fechaTexto(reserva.entrada, { day: "numeric", month: "short" }))} → ${esc(fechaTexto(reserva.salida, { day: "numeric", month: "short" }))}</small></div>`;
+  return `<div class="adm-agenda-hotel"><div class="adm-agenda-pet">${fotoMascota(s, mascota, true)}<div class="adm-agenda-pet__copy"><b>Hotel · ${esc(mascota?.nombre ?? "Perro no disponible")}</b>
+    <small>${esc(fechaTexto(reserva.entrada, { day: "numeric", month: "short" }))} → ${esc(fechaTexto(reserva.salida, { day: "numeric", month: "short" }))}</small></div></div></div>`;
 }
 
 function planDiario(s) {

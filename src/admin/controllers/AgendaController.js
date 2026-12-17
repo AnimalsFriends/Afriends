@@ -38,11 +38,13 @@ export class AgendaController {
     this.loaded = false;
     this.dirty = false;
     this.sessionVersion = 0;
+    this.photoCache = new Map();
     const fecha = hoyBogota();
     this.state = {
       loading: false, error: null, isAdmin: null, isEmpleado: false, vista: "dia", fecha,
       citas: [], reservas: [], mascotas: [], duenos: [], empleados: [],
       rutas: [], paradas: [], planes: [], ausencias: [], servicios: [],
+      fotoUrls: {},
       formularios: { cita: nuevaCita() }
     };
   }
@@ -62,9 +64,10 @@ export class AgendaController {
 
   invalidateSession() {
     this.sessionVersion += 1; this.active = false; this.loaded = false; this.dirty = false;
+    this.photoCache.clear();
     this.state = { ...this.state, loading: false, error: null, isAdmin: null, isEmpleado: false, vista: "dia",
       citas: [], reservas: [], mascotas: [], duenos: [], empleados: [], rutas: [], paradas: [],
-      planes: [], ausencias: [], servicios: [], formularios: { cita: nuevaCita() } };
+      planes: [], ausencias: [], servicios: [], fotoUrls: {}, formularios: { cita: nuevaCita() } };
   }
 
   render() {
@@ -99,6 +102,8 @@ export class AgendaController {
         : await AgendaApi.cargarEmpleado({ rango });
       if (version !== this.sessionVersion) return false;
       Object.assign(s, datos);
+      s.fotoUrls = await this.cargarFotos(s.mascotas);
+      if (version !== this.sessionVersion) return false;
       this.loaded = true;
       return true;
     } catch (error) {
@@ -111,6 +116,18 @@ export class AgendaController {
       s.loading = false;
       this.render();
     }
+  }
+
+  async cargarFotos(mascotas) {
+    const entries = await Promise.all((mascotas ?? []).map(async (mascota) => {
+      if (!mascota.foto_path) return [mascota.id, null];
+      const cacheKey = `${mascota.id}:${mascota.foto_path}`;
+      if (!this.photoCache.has(cacheKey)) {
+        this.photoCache.set(cacheKey, GestionApi.bajarFoto(mascota.foto_path).catch(() => null));
+      }
+      return [mascota.id, await this.photoCache.get(cacheKey)];
+    }));
+    return Object.fromEntries(entries.filter(([, url]) => url));
   }
 
   setDirty(dirty) {

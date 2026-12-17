@@ -4,5 +4,6 @@
 export const whatsappUrl = (phone, text = "") => {
   const digits = String(phone ?? "").replace(/\D/g, "");
   if (!digits) return "";
-  return `https://wa.me/${digits}${text ? `?text=${encodeURIComponent(text)}` : ""}`;
+  const message = String(text ?? "").normalize("NFC");
+  return `https://wa.me/${digits}${message ? `?text=${encodeURIComponent(message)}` : ""}`;
 };
