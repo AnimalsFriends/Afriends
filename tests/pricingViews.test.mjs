@@ -22,12 +22,12 @@ test("tarjetas públicas no presentan un precio desconocido como cero", () => {
   assert.match(unknown, /Precio por confirmar/);
   assert.doesNotMatch(unknown, /\$0 COP/);
   assert.doesNotMatch(quote, /<strong>Por cotizar<\/strong>/);
-  assert.match(quote, /Cotizar este servicio/);
+  assert.match(quote, /Cotizar servicio/);
   assert.match(free, /Gratis/);
   assert.match(mixed, /Desde \$12\.000 COP/);
   assert.match(mixed, /Algunas opciones son por cotizar/);
   assert.match(unknown, /Imagen ilustrativa pendiente/);
-  assert.match(unknown, /Cotizar este servicio/);
+  assert.match(unknown, /Cotizar servicio/);
 });
 
 test("las cuatro categorías de servicio usan las fotografías ilustrativas proporcionadas", () => {
