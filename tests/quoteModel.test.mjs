@@ -48,7 +48,7 @@ test("gratis, cotizar y precio sin definir se mantienen distintos en el total y 
   assert.match(q.message(), /- Gratis \(Gratis\)/);
   assert.match(q.message(), /- Cotizar \(Por cotizar\)/);
   assert.match(q.message(), /\*Subtotal de servicios con precio:\* \$25\.000 COP\./);
-  assert.match(q.message(), /Pendiente de cotizar: Cotizar, Por confirmar\./);
+  assert.match(q.message(), /\*Pendientes de cotizar:\* Cotizar, Por confirmar\./);
 });
 
 test("un pedido compuesto solo por servicios por cotizar no se presenta como total cero", () => {

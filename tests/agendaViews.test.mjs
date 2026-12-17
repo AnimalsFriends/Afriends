@@ -45,7 +45,7 @@ test("cita muestra la foto enlazada a su mascota y un marcador si falta", () => 
   s.mascotas[0].fotoUrl = "data:image/webp;base64,abc";
   assert.match(AgendaViews.render(s), /alt="Foto de Max"/);
   s.mascotas[0].fotoUrl = "";
-  assert.match(AgendaViews.render(s), /Foto de Max no disponible/);
+  assert.match(AgendaViews.render(s), /role="img" aria-label="Foto de Max no disponible"/);
 });
 
 test("agenda explica de forma distinta errores de conexión, permisos y esquema", () => {

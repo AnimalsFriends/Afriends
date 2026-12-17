@@ -10,7 +10,7 @@ const validTypes = new Set(Object.values(PRICE_TYPE));
 function configuredAmount(value) {
   if (!(typeof value === "number" || typeof value === "string" && value.trim())) return null;
   const amount = Number(value);
-  return Number.isFinite(amount) && amount >= 0 ? amount : null;
+  return Number.isFinite(amount) && amount > 0 ? amount : null;
 }
 
 export function getPricingType(service = {}) {

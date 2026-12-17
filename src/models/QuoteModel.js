@@ -126,9 +126,11 @@ export class QuoteModel {
     }).join("\n");
     const pricedTotal = this.hasPricedItems
       ? `\n\n*${this.hasPartialTotal ? "Subtotal de servicios con precio" : "Total estimado"}:* ${formatMoney(this.total, this.currency)}.`
-      : "";
+      : this.pendingItems.length && this.pendingItems.every((item) => item.tipoPrecio === PRICE_TYPE.QUOTE)
+        ? "\n\n*Total estimado:* Por cotizar."
+        : "";
     const pending = this.pendingItems.length
-      ? `\n*Pendientes de cotizar:* ${this.pendingItems.map((item) => item.name).join(", ")}.`
+      ? `\n*Pendiente${this.pendingItems.length === 1 ? "" : "s"} de cotizar:* ${this.pendingItems.map((item) => item.name).join(", ")}.`
       : "";
     return `${saludo}\n${who} agendar servicios${pet}.\n\n*Servicios y detalles seleccionados:*\n${lines}${pricedTotal}${pending}\n\n${cierre}`;
   }

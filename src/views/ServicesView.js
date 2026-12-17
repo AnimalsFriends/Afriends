@@ -44,13 +44,15 @@ const renderCard = (cat, currency) => {
         ? "Algunas opciones son por cotizar."
         : "";
   const image = SERVICE_IMAGES[cat.id];
-  const media = image
-    ? `<img class="service-card__image" src="${image.src}" alt="${image.alt}" width="1280" height="714" loading="lazy" decoding="async">`
-    : `<div class="service-card__image service-card__image--${esc(IMAGE_TONES[cat.id] || "bath")}" role="img" aria-label="Imagen ilustrativa pendiente para ${esc(t.titulo ?? cat.id)}"><span>Imagen ilustrativa pendiente</span></div>`;
+  const imageSrc = t.image || image?.src;
+  const imageAlt = t.alt || image?.alt || `Imagen ilustrativa de ${t.titulo ?? cat.id}`;
+  const media = imageSrc
+    ? `<img class="card__image" src="${esc(imageSrc)}" alt="${esc(imageAlt)}" width="1280" height="714" loading="lazy" decoding="async">`
+    : `<div class="card__image card__image--placeholder card__image--${esc(IMAGE_TONES[cat.id] || "bath")}" role="img" aria-label="Imagen ilustrativa pendiente para ${esc(t.titulo ?? cat.id)}"><span>Imagen ilustrativa pendiente</span></div>`;
   return `
     <li>
       <article class="card" data-category="${esc(cat.id)}">
-        <img class="card__image" src="${esc(t.image || SERVICE_IMAGES[cat.id]?.src || "assets/img/services/colegio.jpg")}" alt="${esc(t.alt || SERVICE_IMAGES[cat.id]?.alt || `Servicio de ${t.titulo ?? cat.id}`)}" width="960" height="640" loading="lazy" decoding="async">
+        ${media}
         <h3 class="card__title">${esc(t.titulo ?? cat.id)}</h3>
         <p class="card__text">${esc(t.descripcion)}</p>
         <ul class="card__list">${(t.puntos ?? []).map(renderBullet).join("")}</ul>

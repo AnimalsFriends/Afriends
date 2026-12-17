@@ -129,7 +129,7 @@ test("el contexto de sesión obtiene el empleado desde la función SQL, no del c
   };
   try {
     const contexto = await GestionApi.contextoActual();
-    assert.deepEqual(contexto, { rol: "empleado", empleadoId });
+    assert.deepEqual(contexto, { rol: "empleado", empleadoId, nombre: null });
     assert.ok(urls.some((url) => url.endsWith("/rpc/es_admin")));
     assert.ok(urls.some((url) => url.endsWith("/rpc/empleado_actual_id")));
   } finally {
