@@ -103,7 +103,7 @@ test("el pedido sigue el orden del catálogo", () => {
 test("mensaje de WhatsApp: nombres opcionales y total", () => {
   const q = fresh();
   q.setService("banos", "bano-normal", true);
-  assert.match(q.message(), /^¡Hola! Qué alegría saludarte 🐾\.\nQuiero agendar servicios\./);
+  assert.match(q.message(), /^¡Hola! Gracias por comunicarte con Animal Friends\.\nQuiero agendar servicios\./);
   q.setNames({ cliente: "Ana", mascota: "Max" });
   const m = q.message();
   assert.match(m, /Mi nombre es \*Ana\* y quiero agendar servicios para mi peludito \*Max\*\./);
