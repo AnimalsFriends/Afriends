@@ -53,7 +53,7 @@ export const SITE_DEFAULTS = {
     },
     "sitioWeb": "",
     "mensajeWhatsApp": {
-      "saludo": "¡Hola! Qué alegría saludarte 🐾.",
+      "saludo": "¡Hola! Gracias por comunicarte con Animal Friends.",
       "cierre": "¿Me confirman disponibilidad por favor?"
     }
   },
@@ -96,7 +96,7 @@ export const SITE_DEFAULTS = {
 
       // Tarjeta en "Nuestros Servicios"
       tarjeta: {
-        icono: "🛁",
+        icono: "",
         titulo: "Baños para Perros",
         descripcion: "Higiene profunda con productos adaptados a su tipo de pelaje y piel.",
         puntos: [
@@ -110,9 +110,9 @@ export const SITE_DEFAULTS = {
       },
 
       // Pestaña y panel del cotizador
-      pestana: "🛁 Baños Perros",
+      pestana: "Baños para perros",
       tituloPanel: "Baños para Perros y Cuidados Básicos",
-      descripcionPanel: "Selecciona los servicios de higiene que necesites para tu peludito.",
+      descripcionPanel: "Selecciona los servicios de higiene que necesita tu mascota.",
 
       servicios: [
         { id: "bano-normal",    activo: true, nombre: "Baño normal",       precio: 35000 },
@@ -130,7 +130,7 @@ export const SITE_DEFAULTS = {
       tipo: "porDias",
 
       tarjeta: {
-        icono: "🎓",
+        icono: "",
         titulo: "Colegio Canino",
         descripcion: "Espacios seguros de socialización y aprendizaje con transporte incluido.",
         puntos: [
@@ -141,9 +141,9 @@ export const SITE_DEFAULTS = {
         "textoBoton": "Seleccionar Colegio"
       },
 
-      pestana: "🎓 Colegio & Ruta",
+      pestana: "Colegio y ruta",
       tituloPanel: "Colegio Canino y Ruta",
-      descripcionPanel: "Selecciona el servicio de ruta canina y marca los días que asistirá tu peludito.",
+      descripcionPanel: "Selecciona el servicio de ruta canina y marca los días de asistencia de tu mascota.",
 
       unidadPrecio: "por día",                       // texto junto al precio
       dias: ["Lunes", "Martes", "Miércoles", "Jueves", "Viernes", "Sábado"],
@@ -165,7 +165,7 @@ export const SITE_DEFAULTS = {
       "tarjeta": {
         "icono": "🏨",
         "titulo": "Hotel para Mascotas",
-        "descripcion": "El segundo hogar de tu peludito cuando sales de viaje, con atención 24/7.",
+        "descripcion": "Alojamiento, acompañamiento y rutinas de cuidado durante tu viaje, con atención permanente.",
         "puntos": [
           {
             "texto": "Alojamiento cómodo",
