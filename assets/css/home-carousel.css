@@ -267,6 +267,7 @@
   .home-carousel__actions { align-items: stretch; flex-direction: column; width: 100%; gap: .35rem; }
   .home-carousel__actions .btn { width: 100%; }
   .home-carousel__secondary { justify-content: center; }
+  .home-carousel__assurance { padding-right: 3.5rem; }
   .home-carousel__visual figcaption { position: relative; inset: auto; margin: -2rem .5rem 0; }
   .home-carousel__pause { max-width: 5.6rem; padding-inline: .45rem; line-height: 1.1; }
 }
