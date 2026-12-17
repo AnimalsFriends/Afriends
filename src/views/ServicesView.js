@@ -57,7 +57,7 @@ const renderCard = (cat, currency) => {
         <p class="card__text">${esc(t.descripcion)}</p>
         <ul class="card__list">${(t.puntos ?? []).map(renderBullet).join("")}</ul>
         ${priceLabel ? `<p class="card__price"><strong>${esc(priceLabel)}</strong>${minPrice === null ? "" : unit}${priceNote ? ` <small>${esc(priceNote)}</small>` : ""}</p>` : ""}
-        <a class="card__link" href="#cotizador" data-goto-category="${esc(cat.id)}" aria-label="Cotizar ${esc(t.titulo ?? cat.id)}">Cotizar este servicio →</a>
+        <a class="card__link" href="#cotizador" data-goto-category="${esc(cat.id)}" aria-label="Cotizar ${esc(t.titulo ?? cat.id)}">Cotizar servicio</a>
       </article>
     </li>`;
 };
@@ -79,9 +79,9 @@ export const ServicesView = {
           <h3 class="card__title">${esc(title)}</h3>
           ${description ? `<p class="card__text">${esc(description)}</p>` : ""}
           <div class="card__actions">
-            <a class="card__link" href="${url}#cotizador" aria-label="Cotizar ${esc(title)}">Cotizar este servicio →</a>
+            <a class="card__link" href="${url}#cotizador" aria-label="Cotizar ${esc(title)}">Cotizar servicio</a>
             <a class="card__link" data-service-info href="${url}"
-              aria-label="Más información sobre ${esc(title)}">Más información →</a>
+              aria-label="Más información sobre ${esc(title)}">Ver detalles del servicio</a>
           </div>
         </article>
       </li>`;
@@ -90,7 +90,7 @@ export const ServicesView = {
 
   cards(categorias, currency) {
     if (!categorias.length) {
-      return '<li class="state-msg">Pronto publicaremos nuestros servicios. ¡Escríbenos y te contamos todo!</li>';
+      return '<li class="state-msg">Estamos actualizando nuestro catálogo. Escríbenos y te compartiremos las opciones disponibles.</li>';
     }
     return categorias.map((cat) => renderCard(cat, currency)).join("");
   }
