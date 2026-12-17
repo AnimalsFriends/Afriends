@@ -3,7 +3,7 @@
 **Fecha:** 16 de diciembre de 2026  
 **Rama de trabajo:** `recovery/restauracion-integral`  
 **Commit de partida:** `79d650163e647d494f6556391d05719ff2ed6a03`  
-**Estado:** recuperación local validada; sin commits ni cambios de producción.
+**Estado:** recuperación publicada y verificada en producción el 17 de diciembre de 2026.
 
 ## Alcance y estado del repositorio
 
@@ -74,7 +74,9 @@ Los proyectos conectados `BD-AnimalsFriends` y `afriends-catalogo-validacion` ap
 
 La API de Cloudflare confirmó que el Worker `afriends` sirve al 100 % la versión 63 (versión `72c3ff99-1706-4c60-9d42-d310f2ea457e`), publicada el 16 de diciembre de 2026 a las 11:30 (Bogotá). El código descargado identifica el proyecto `BD-AnimalsFriends` como origen de Supabase, pero la información de versión no contiene el SHA de Git; no se puede demostrar qué commit del repositorio generó ese despliegue. No se modificaron Worker, DNS, variables, secretos ni configuración de producción.
 
-El 17 de diciembre se abrió la portada publicada en un navegador y se confirmó el fallo en ejecución: la consola informa `SyntaxError: Identifier 'whatsappUrl' has already been declared` al cargar `/src/controllers/HomeCarouselController.js`. En esa sesión, el cotizador y el formulario permanecieron en «Cargando…». Esto confirma que la versión activa contiene el fallo que ya está corregido en la rama local. El sitio en vivo no se modificó.
+El 17 de diciembre se abrió la portada publicada en un navegador y se confirmó el fallo en ejecución: la consola informa `SyntaxError: Identifier 'whatsappUrl' has already been declared` al cargar `/src/controllers/HomeCarouselController.js`. En esa sesión, el cotizador y el formulario permanecieron en «Cargando…». Esto confirmó que la versión activa contenía el fallo corregido en la rama local.
+
+Tras la autorización explícita del usuario, el commit `2c22c20215c7edbd576c4a589959dcd48124518f` se integró a `main` mediante el PR [#26](https://github.com/AnimalsFriends/Afriends/pull/26). CI pasó con build, auditoría y 275 pruebas. Cloudflare confirma la versión `e1106f8f-8d4d-4c0e-98a0-da92af160dfb` al 100 %, publicada el 17 de diciembre a las 14:09 (Bogotá). En una comprobación posterior del sitio, portada, servicios, cotizador y formulario se montaron correctamente; la consola ya no mostró errores, solo el aviso de que Supabase no responde y se usan valores locales. No se enviaron formularios.
 
 ## Validación ejecutada
 
@@ -87,16 +89,15 @@ El 17 de diciembre se abrió la portada publicada en un navegador y se confirmó
 | Integración remota con Supabase | No ejecutada; proyectos inactivos |
 | Revisión visual local | Portada y acceso administrativo capturados; fotos remotas no disponibles por `file://`; viewport móvil no concluyente |
 | Revisión visual publicada | Hecha en navegador: se confirmó el error de importación y los cargadores persistentes; no se cambió producción |
-| Producción | Sin cambios |
+| Producción | Publicada y verificada; no se enviaron formularios |
 
 El build reemplaza `dist/`. Antes de validarlo se preservó la carpeta `dist/` previa; al terminar se restauró con la misma cantidad de archivos (105) y el mismo tamaño total (879.732 bytes).
 
 ## Riesgos y pasos pendientes
 
-1. Publicar la corrección local solo después de la autorización independiente para producción; luego confirmar la portada, el formulario y el cotizador en el Worker activo.
-2. Cuando `BD-AnimalsFriends` esté disponible, verificar tablas, migraciones, RLS, bucket, configuración de lectura del catálogo y contenido publicado, en modo de solo lectura.
-3. Revisar las fichas individuales y el panel con datos de prueba y guardar capturas actuales de escritorio y móvil.
-4. Mantener separada cualquier autorización de publicación. Esta recuperación no incluye commit, push, merge, migración remota ni despliegue.
+1. Cuando `BD-AnimalsFriends` esté disponible, verificar tablas, migraciones, RLS, bucket, configuración de lectura del catálogo y contenido publicado, en modo de solo lectura.
+2. Revisar las fichas individuales y el panel con datos de prueba y guardar capturas actuales de escritorio y móvil.
+3. No se hicieron cambios ni migraciones en Supabase.
 
 ## Informe final
 
@@ -104,12 +105,12 @@ El build reemplaza `dist/`. Antes de validarlo se preservó la carpeta `dist/` p
 |---|---|
 | Última versión funcional identificada | No certificable con la evidencia disponible. Referencia histórica: etiqueta `backup/main-pre-catalogo-servicios` en `9ce1743`. |
 | Información recuperada | No se repuso contenido comercial histórico; la comparación no evidencia que la portada actual se haya reducido únicamente a cuatro tarjetas. |
-| Funcionalidades recuperadas | Arranque público bloqueado; estado de error recuperable para cotizador/formulario; precio desconocido ya no se presenta como cero; tarjeta genérica ya no atribuye otra fotografía. |
+| Funcionalidades recuperadas | Arranque público, cotizador y formulario funcionan; estado de error recuperable; precio desconocido ya no se presenta como cero; tarjeta genérica ya no atribuye otra fotografía. |
 | Funcionalidades conservadas | Catálogo editorial, fichas, cotizador, formulario, navegación y módulos administrativos presentes en el repositorio. |
 | Errores corregidos | Importación duplicada, interpretación de precios, imagen sustitutiva engañosa, fallback incompleto y expectativas de pruebas desactualizadas. |
 | Cambios en Supabase | Ninguno. No se leyó ni modificó información de clientes o mascotas. |
 | Pruebas ejecutadas | 275 aprobadas; cero fallidas. |
 | Build | Correcto; auditoría con cero errores y cero avisos. |
 | Riesgos pendientes | Corrección aún no publicada; Supabase inactivo, versión Cloudflare sin SHA correlacionado y fichas/datos remotos pendientes de verificación. |
-| Rama de recuperación | `recovery/restauracion-integral` (local). Respaldo: `backup/main-before-recovery-2026-12-16`. |
-| Estado de producción | Sin cambios. |
+| Rama de recuperación | `recovery/restauracion-integral`; integrada mediante PR #26. Respaldo: `backup/main-before-recovery-2026-12-16`. |
+| Estado de producción | Publicada: Cloudflare versión `e1106f8f-8d4d-4c0e-98a0-da92af160dfb`, 100 % del tráfico. |

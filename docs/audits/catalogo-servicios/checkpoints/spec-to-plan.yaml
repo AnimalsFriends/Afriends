@@ -1,0 +1,132 @@
+metadata:
+  generated: "2026-12-16"
+  source_spec: "Auditoría del catálogo solicitada en la conversación del 2026-12-16"
+  target_plan: "docs/audits/catalogo-servicios/plan.md"
+
+summary:
+  total_requirements: 9
+  covered_requirements: 9
+  missing_requirements: 0
+  coverage_percentage: 100.0
+
+requirements:
+  - req_id: "REQ-001"
+    req_description: "Catálogo y portada enlazan las fichas publicadas"
+    priority: "P1"
+    plan_mapping:
+      phase: "Phase-2"
+      phase_name: "Catálogo y experiencia de ficha"
+      items:
+        - item_id: "2.1"
+          description: "Alinear tarjetas y rutas con fichas publicadas"
+        - item_id: "3.1"
+          description: "Validar el recorrido completo"
+    notes: ""
+  - req_id: "REQ-002"
+    req_description: "URL única, canonical y alias válidos"
+    priority: "P1"
+    plan_mapping:
+      phase: "Phase-2"
+      phase_name: "Catálogo y experiencia de ficha"
+      items:
+        - item_id: "2.1"
+          description: "Alinear tarjetas y rutas con fichas publicadas"
+        - item_id: "3.1"
+          description: "Validar el recorrido completo"
+    notes: ""
+  - req_id: "REQ-003"
+    req_description: "Ficha con contenido, contacto y navegación"
+    priority: "P1"
+    plan_mapping:
+      phase: "Phase-2"
+      phase_name: "Catálogo y experiencia de ficha"
+      items:
+        - item_id: "2.2"
+          description: "Completar contenido y metadatos de las fichas"
+        - item_id: "2.3"
+          description: "Verificar imágenes y fallbacks"
+        - item_id: "3.1"
+          description: "Validar el recorrido completo"
+    notes: ""
+  - req_id: "REQ-004"
+    req_description: "SEO propio por ficha"
+    priority: "P1"
+    plan_mapping:
+      phase: "Phase-2"
+      phase_name: "Catálogo y experiencia de ficha"
+      items:
+        - item_id: "2.2"
+          description: "Completar contenido y metadatos de las fichas"
+        - item_id: "3.1"
+          description: "Validar el recorrido completo"
+    notes: ""
+  - req_id: "REQ-005"
+    req_description: "Lectura solo de publicados y errores observables"
+    priority: "P1"
+    plan_mapping:
+      phase: "Phase-1"
+      phase_name: "Diagnóstico y desbloqueo de producción"
+      items:
+        - item_id: "1.1"
+          description: "Identificar la causa del HTTP 503"
+        - item_id: "1.2"
+          description: "Hacer diagnosticables los errores de integración"
+        - item_id: "1.3"
+          description: "Restaurar la lectura pública"
+    notes: ""
+  - req_id: "REQ-006"
+    req_description: "Imágenes y alternativas válidas"
+    priority: "P1"
+    plan_mapping:
+      phase: "Phase-2"
+      phase_name: "Catálogo y experiencia de ficha"
+      items:
+        - item_id: "2.3"
+          description: "Verificar imágenes y fallbacks"
+        - item_id: "3.1"
+          description: "Validar el recorrido completo"
+    notes: ""
+  - req_id: "REQ-007"
+    req_description: "Sitemap con rutas publicadas"
+    priority: "P1"
+    plan_mapping:
+      phase: "Phase-2"
+      phase_name: "Catálogo y experiencia de ficha"
+      items:
+        - item_id: "2.4"
+          description: "Verificar sitemap, cotizador y WhatsApp"
+        - item_id: "3.1"
+          description: "Validar el recorrido completo"
+    notes: ""
+  - req_id: "REQ-008"
+    req_description: "Cotizador y WhatsApp por servicio"
+    priority: "P1"
+    plan_mapping:
+      phase: "Phase-2"
+      phase_name: "Catálogo y experiencia de ficha"
+      items:
+        - item_id: "2.4"
+          description: "Verificar sitemap, cotizador y WhatsApp"
+        - item_id: "3.1"
+          description: "Validar el recorrido completo"
+    notes: ""
+  - req_id: "REQ-009"
+    req_description: "Validación de producción móvil/escritorio"
+    priority: "P1"
+    plan_mapping:
+      phase: "Phase-3"
+      phase_name: "Regresión y aceptación"
+      items:
+        - item_id: "3.1"
+          description: "Validar el recorrido completo"
+    notes: ""
+
+missing_requirements: []
+orphan_plan_items: []
+
+validation:
+  passed: true
+  errors: []
+  warnings:
+    - "Los requisitos se derivan de la auditoría conversacional; no existe un spec.md con IDs REQ."
+    - "El estado real de publicación de Supabase debe confirmarse en el paso 1.1."
