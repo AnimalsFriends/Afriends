@@ -53,9 +53,22 @@ export class HomeController {
       const combined = category === "banos" || category === "peluqueria";
       const slug = byPath.get(SERVICE_SLUGS[category])
         ?? (combined ? byPath.get(COMBINED_GROOMING_SLUG) : undefined);
-      const actions = card.querySelector(".card__actions");
-      if (!slug || !actions) continue;
+      if (!slug) continue;
       linked.add(slug);
+
+      let actions = card.querySelector(".card__actions");
+      if (!actions) {
+        actions = card.ownerDocument.createElement("div");
+        actions.className = "card__actions";
+        const quoteLink = card.querySelector(":scope > .card__link");
+        if (quoteLink) {
+          quoteLink.after(actions);
+          actions.append(quoteLink);
+        } else {
+          card.append(actions);
+        }
+      }
+
       const existing = actions.querySelector("[data-service-info]");
       if (existing) {
         existing.href = `/servicios/${slug}/`;
