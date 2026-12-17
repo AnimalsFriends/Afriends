@@ -102,7 +102,7 @@ test("Publicación aislada desde Postgres hasta el Worker", async (t) => {
   const page = await get(path);
   assert.equal(page.status, 200);
   const markup = await page.text();
-  assert.match(markup, /Arma tu pedido/);
+  assert.match(markup, /Selecciona los servicios para tu mascota/);
   assert.match(markup, /src="\/src\/catalogQuote\.js"/);
   assert.match(markup, /data-service-paths="colegio-canino-con-ruta/);
   assert.ok(markup.includes(`rel="canonical" href="${origin}${path}"`));

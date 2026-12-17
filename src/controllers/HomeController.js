@@ -66,7 +66,7 @@ export class HomeController {
       link.className = "card__link";
       link.dataset.serviceInfo = "";
       link.href = `/servicios/${slug}/`;
-      link.textContent = "Más información →";
+      link.textContent = "Ver detalles del servicio";
       link.setAttribute("aria-label", `Más información sobre ${card.querySelector(".card__title").textContent}`);
       actions.append(link);
     }
