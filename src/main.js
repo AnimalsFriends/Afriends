@@ -11,6 +11,7 @@ import { HomeController } from "./controllers/HomeController.js";
 import { SeoController } from "./controllers/SeoController.js";
 import { AnalyticsController } from "./controllers/AnalyticsController.js";
 import { updateHomeCarouselQuotes } from "./controllers/HomeCarouselController.js";
+import { whatsappUrl } from "./utils/whatsapp.js";
 
 const byId = (id) => document.getElementById(id);
 const page = document.body.dataset.page ?? "home";
@@ -56,4 +57,23 @@ try {
 } catch (error) {
   console.error("[main] No se pudo iniciar la página:", error);
   home?.renderError();
+  for (const [root, moduleName] of [[quoteRoot, "cotizador"], [formRoot, "formulario"]]) {
+    if (!root) continue;
+    root.classList.remove("is-loading");
+    root.setAttribute("aria-busy", "false");
+    const message = document.createElement("p");
+    message.className = "state-msg";
+    message.textContent = `No pudimos cargar el ${moduleName}. Escríbenos por WhatsApp y te ayudamos.`;
+    root.replaceChildren(message);
+    const contactUrl = whatsappUrl(defaultState.negocio.whatsapp);
+    if (contactUrl) {
+      const contactLink = document.createElement("a");
+      contactLink.className = "card__link";
+      contactLink.href = contactUrl;
+      contactLink.target = "_blank";
+      contactLink.rel = "noopener noreferrer";
+      contactLink.textContent = "Escribir por WhatsApp →";
+      root.append(contactLink);
+    }
+  }
 }

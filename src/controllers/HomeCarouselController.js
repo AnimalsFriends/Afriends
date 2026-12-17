@@ -25,8 +25,6 @@ export function syncCarouselQuotes(state, root = document.querySelector("[data-c
  * Carrusel accesible de la página principal.
  * No usa dependencias; pausa con hover/foco, controles manuales y movimiento reducido.
  */
-import { whatsappUrl } from "../utils/whatsapp.js";
-
 export function updateHomeCarouselQuotes({ categorias = [], negocio = {} }, root = document.querySelector("[data-carousel]")) {
   if (!root) return;
   const activeCategories = new Map(categorias.map((category) => [category.id, category]));

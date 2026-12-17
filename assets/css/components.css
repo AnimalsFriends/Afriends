@@ -45,6 +45,15 @@
   object-position: center;
   background: var(--color-accent-soft);
 }
+.card__image--placeholder {
+  display: grid;
+  place-items: center;
+  padding: var(--sp-4);
+  color: var(--color-text);
+  text-align: center;
+  font-size: var(--fs-sm);
+  font-weight: 700;
+}
 .card__icon {
   width: 3.25rem; height: 3.25rem; display: grid; place-items: center;
   border-radius: var(--radius-md); background: var(--color-accent-soft); font-size: 1.6rem;

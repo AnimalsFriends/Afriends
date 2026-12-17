@@ -20,7 +20,7 @@ const fotoMascota = (s, mascota, compacta = false) => {
   const nombre = mascota?.nombre || "Mascota";
   return url
     ? `<img class="adm-agenda-pet__photo${compacta ? " is-compact" : ""}" src="${esc(url)}" alt="Foto de ${esc(nombre)}" width="64" height="64">`
-    : `<span class="adm-agenda-pet__placeholder${compacta ? " is-compact" : ""}" aria-label="${esc(nombre)} sin foto">${esc(nombre.slice(0, 1).toUpperCase() || "A")}</span>`;
+    : `<span class="adm-agenda-pet__placeholder${compacta ? " is-compact" : ""}" role="img" aria-label="Foto de ${esc(nombre)} no disponible">${esc(nombre.slice(0, 1).toUpperCase() || "A")}</span>`;
 };
 const dato = (label, value) => value !== null && value !== undefined && value !== ""
   ? `<div><dt>${esc(label)}</dt><dd>${esc(value)}</dd></div>` : "";
