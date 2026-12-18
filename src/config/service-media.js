@@ -1,29 +1,48 @@
-/**
- * Recursos visuales provisionales del catálogo público.
- * Las fotografías vienen de Unsplash y se usan como referencia mientras el
- * cliente entrega el banco fotográfico definitivo. Los iconos sí pertenecen
- * al paquete local aprobado en img/icon.
- */
-export const SERVICE_MEDIA = Object.freeze({
+const SERVICE_MEDIA = Object.freeze({
   banos: {
     icon: "img/icon/bathroom.png",
-    image: "https://images.unsplash.com/photo-1516734212186-a967f81ad0d7?auto=format&fit=crop&fm=webp&w=960&q=82",
-    alt: "Perro de pelaje claro listo para su rutina de baño"
+    image: "assets/img/services/banos.avif",
+    alt: "Perro durante su rutina de baño"
   },
   colegio: {
     icon: "img/icon/School.png",
-    image: "https://images.unsplash.com/photo-1552053831-71594a27632d?auto=format&fit=crop&fm=webp&w=960&q=82",
-    alt: "Perro atento disfrutando una actividad al aire libre"
+    image: "assets/img/services/colegio-canina.avif",
+    alt: "Perros participando en actividades del colegio canino"
   },
   hotel: {
     icon: "img/icon/hotel.png",
-    image: "https://images.unsplash.com/photo-1551717743-49959800b1f6?auto=format&fit=crop&fm=webp&w=960&q=82",
-    alt: "Perro descansando tranquilo en una zona verde"
+    image: "assets/img/services/hotel-canino.avif",
+    alt: "Perro descansando en el hotel canino"
   },
   peluqueria: {
     icon: "img/icon/hairdressers%20shop.png",
     image: "https://images.unsplash.com/photo-1583337130417-3346a1be7dee?auto=format&fit=crop&fm=webp&w=960&q=82",
-    alt: "Perro pequeño con el pelaje cuidado después de peluquería"
+    alt: "Perro con el pelaje cuidado después de peluquería"
+  },
+  adiestramiento: {
+    icon: "img/icon/accessories.png",
+    image: "assets/img/services/adiestramiento-canino.avif",
+    alt: "Perro en una sesión de adiestramiento"
+  },
+  "adiestramiento-canino": {
+    icon: "img/icon/accessories.png",
+    image: "assets/img/services/adiestramiento-canino.avif",
+    alt: "Perro en una sesión de adiestramiento"
+  },
+  veterinaria: {
+    icon: "img/icon/accessories.png",
+    image: "assets/img/services/veterinaria-canina.avif",
+    alt: "Perro durante una revisión veterinaria"
+  },
+  "atencion-veterinaria": {
+    icon: "img/icon/accessories.png",
+    image: "assets/img/services/veterinaria-canina.avif",
+    alt: "Perro durante una revisión veterinaria"
+  },
+  accesorios: {
+    icon: "img/icon/accessories.png",
+    image: "assets/img/services/accesorios.avif",
+    alt: "Accesorios para mascotas"
   }
 });
 
