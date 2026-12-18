@@ -91,13 +91,15 @@ test("la portada enlaza solo fichas publicadas y conserva la ruta actual tras un
     ["/servicios/peluqueria-canina/"], [],
   ]);
   assert.deepEqual(catalog.mock.calls[0].arguments, ["catalogo_publicado", "select=id,slug,paths,image_revision,image_alt,title:content->>title,description:content->>description"]);
-  for (const slug of ["guarderia-canina", "adiestramiento-canino", "atencion-veterinaria"]) {
+  for (const slug of ["adiestramiento-canino", "atencion-veterinaria"]) {
     assert.ok(additionalCards.includes(`href="/servicios/${slug}/"`));
   }
   assert.match(additionalCards, /Cuidado diurno/);
-  assert.ok(additionalCards.includes('src="/media/servicios/11111111-2222-4333-8444-555555555555/imagen.jpg"'));
   assert.ok(additionalCards.includes('src="/assets/img/services/adiestramiento-canino.avif"'));
-  assert.ok(additionalCards.includes('href="/servicios/guarderia-canina/#cotizador"'));
+  assert.ok(additionalCards.includes('src="/assets/img/services/accesorios.avif"'));
+  assert.ok(additionalCards.includes("Accesorios para mascotas"));
+  assert.ok(additionalCards.includes("wa.me/573123044174"));
+  assert.doesNotMatch(additionalCards, /guarderia-canina/);
   assert.doesNotMatch(additionalCards, /colegio|otro-sitio|bano-y-peluqueria-canina/);
   catalog.mock.mockImplementation(async () => { throw new Error("Sin conexión"); });
   await assert.doesNotReject(home.linkPublishedServices());
