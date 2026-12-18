@@ -100,7 +100,8 @@ test("la portada enlaza solo fichas publicadas y conserva la ruta actual tras un
   assert.ok(additionalCards.includes('src="/assets/img/services/adiestramiento-canino.avif"'));
   assert.ok(additionalCards.includes('src="/assets/img/services/accesorios.avif"'));
   assert.ok(additionalCards.includes("Accesorios para mascotas"));
-  assert.ok(additionalCards.includes("wa.me/573123044174"));
+  assert.ok(additionalCards.includes("data-goto-category=\"accesorios\""));
+  assert.ok(additionalCards.includes("Cotizar accesorios"));
   assert.doesNotMatch(additionalCards, /guarderia-canina/);
   assert.doesNotMatch(additionalCards, /colegio|otro-sitio|bano-y-peluqueria-canina/);
   const quoteState = await home.quoteState(SiteConfigModel.fromDefaults());
