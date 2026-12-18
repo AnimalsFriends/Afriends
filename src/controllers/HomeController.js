@@ -89,9 +89,14 @@ export class HomeController {
     }
 
     this.servicesList.querySelectorAll("[data-catalog-extra]").forEach((item) => item.remove());
-    this.servicesList.insertAdjacentHTML("beforeend", ServicesView.extraCards(
-      published.filter(({ slug, title }) => !linked.has(slug) && typeof title === "string" && title.trim()),
-    ));
+    const hasDaycare = published.some(({ slug, title }) =>
+      slug === "guarderia-canina" && typeof title === "string" && title.trim(),
+    );
+    const extraServices = published.filter(({ slug, title }) =>
+      slug !== "guarderia-canina" && !linked.has(slug) && typeof title === "string" && title.trim(),
+    );
+    const accessories = hasDaycare ? ServicesView.accessoriesCard() : "";
+    this.servicesList.insertAdjacentHTML("beforeend", ServicesView.extraCards(extraServices) + accessories);
   }
 
   renderError() {
