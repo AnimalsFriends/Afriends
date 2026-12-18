@@ -9,6 +9,7 @@ import { formatMoney } from "../utils/format.js";
 import { SiteConfigModel } from "../models/SiteConfigModel.js";
 import { fallbackCatalogPhoto, imagePath, servicePath } from "../services/catalogView.js";
 import { PRICE_TYPE } from "../shared/pricing.js";
+import { whatsappUrl } from "../utils/whatsapp.js";
 
 const IMAGE_TONES = { banos: "bath", colegio: "school", hotel: "hotel", peluqueria: "groom" };
 const SERVICE_IMAGES = {
@@ -65,6 +66,22 @@ const renderCard = (cat, currency) => {
 };
 
 export const ServicesView = {
+  accessoriesCard() {
+    const contact = esc(whatsappUrl("573123044174", "Hola, quisiera consultar los accesorios disponibles para mi mascota."));
+    return `
+      <li data-catalog-extra data-service-accessories>
+        <article class="card">
+          <img class="service-card__image" src="/assets/img/services/accesorios.avif"
+            alt="Accesorios para mascotas" width="1280" height="714" loading="lazy" decoding="async">
+          <h3 class="card__title">Accesorios para mascotas</h3>
+          <p class="card__text">Consulta por WhatsApp los accesorios disponibles para tu mascota.</p>
+          <div class="card__actions">
+            <a class="card__link" href="${contact}" aria-label="Consultar accesorios disponibles por WhatsApp">Consultar accesorios</a>
+          </div>
+        </article>
+      </li>`;
+  },
+
   extraCards(entries) {
     return entries.map((entry) => {
       const { id, slug, title, description, image_revision, image_alt } = entry;
