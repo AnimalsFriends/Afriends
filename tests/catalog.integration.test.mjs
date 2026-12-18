@@ -160,11 +160,13 @@ test("el cotizador reutiliza la categoría asociada y permite consultas de ficha
   assert.equal(school.categorias[0].id, "colegio");
   assert.equal(catalogQuoteState(defaults, ["bano-canino"], "Baño canino").categorias[0].id, "banos");
   assert.equal(catalogQuoteState(defaults, ["peluqueria-canina"], "Peluquería canina").categorias[0].id, "peluqueria");
+  const combined = catalogQuoteState(defaults, ["bano-y-peluqueria-canina"], "Baño y peluquería canina");
+  assert.deepEqual(combined.categorias.map(({ id }) => id), ["banos-peluqueria"]);
   const vet = catalogQuoteState(defaults, ["atencion-veterinaria"], "Atención veterinaria");
   const option = vet.categorias[0];
   const quote = new QuoteModel(vet);
   quote.setService(option.id, option.servicios[0].id, true);
   assert.equal(quote.items[0].price, null);
   assert.match(decodeURIComponent(quote.url()), /Atención veterinaria/);
-  assert.equal(defaults.categorias.length + 1, vet.categorias.length);
+  assert.equal(vet.categorias.length, 1);
 });
