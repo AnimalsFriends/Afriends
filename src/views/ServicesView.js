@@ -15,6 +15,7 @@ const SERVICE_IMAGES = {
   banos: { src: "assets/img/services/banos.avif", alt: "Perro durante su rutina de baño" },
   colegio: { src: "assets/img/services/colegio-canina.avif", alt: "Perros participando en actividades del colegio canino" },
   hotel: { src: "assets/img/services/hotel-canino.avif", alt: "Perro descansando en el hotel canino" },
+  peluqueria: { src: "assets/img/services/peluqueria-canina.avif", alt: "Perro después de su sesión de peluquería" },
   adiestramiento: { src: "assets/img/services/adiestramiento-canino.avif", alt: "Perro en una sesión de adiestramiento" },
   veterinaria: { src: "assets/img/services/veterinaria-canina.avif", alt: "Perro durante una revisión veterinaria" }
 };
