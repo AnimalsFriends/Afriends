@@ -67,21 +67,20 @@ const renderCard = (cat, currency) => {
 
 export const ServicesView = {
   accessoriesCard() {
-    const contact = esc(whatsappUrl("573123044174", "Hola, quisiera consultar los accesorios disponibles para mi mascota."));
     return `
       <li data-catalog-extra data-service-accessories>
         <article class="card">
           <img class="service-card__image" src="/assets/img/services/accesorios.avif"
             alt="Accesorios para mascotas" width="1280" height="714" loading="lazy" decoding="async">
           <h3 class="card__title">Accesorios para mascotas</h3>
-          <p class="card__text">Consulta por WhatsApp los accesorios disponibles para tu mascota.</p>
+          <p class="card__text">Encuentra opciones para acompañar el cuidado diario de tu mascota.</p>
           <div class="card__actions">
-            <a class="card__link" href="${contact}" aria-label="Consultar accesorios disponibles por WhatsApp">Consultar accesorios</a>
+            <a class="card__link" href="#cotizador" data-goto-category="accesorios"
+              aria-label="Cotizar accesorios para mascotas">Cotizar accesorios</a>
           </div>
         </article>
       </li>`;
   },
-
   extraCards(entries) {
     return entries.map((entry) => {
       const { id, slug, title, description, image_revision, image_alt } = entry;
