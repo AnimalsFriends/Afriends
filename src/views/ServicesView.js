@@ -12,10 +12,11 @@ import { PRICE_TYPE } from "../shared/pricing.js";
 
 const IMAGE_TONES = { banos: "bath", colegio: "school", hotel: "hotel", peluqueria: "groom" };
 const SERVICE_IMAGES = {
-  banos: { src: "assets/img/services/banos.jpg", alt: "Imagen ilustrativa de un perro durante su baño" },
-  colegio: { src: "assets/img/services/colegio.jpg", alt: "Imagen ilustrativa de perros jugando en el colegio canino" },
-  hotel: { src: "assets/img/services/hotel.jpg", alt: "Imagen ilustrativa de un perro descansando en el hotel" },
-  peluqueria: { src: "assets/img/services/peluqueria.jpg", alt: "Imagen ilustrativa de un perro durante su peluquería" }
+  banos: { src: "assets/img/services/banos.avif", alt: "Perro durante su rutina de baño" },
+  colegio: { src: "assets/img/services/colegio-canina.avif", alt: "Perros participando en actividades del colegio canino" },
+  hotel: { src: "assets/img/services/hotel-canino.avif", alt: "Perro descansando en el hotel canino" },
+  adiestramiento: { src: "assets/img/services/adiestramiento-canino.avif", alt: "Perro en una sesión de adiestramiento" },
+  veterinaria: { src: "assets/img/services/veterinaria-canina.avif", alt: "Perro durante una revisión veterinaria" }
 };
 
 const renderBullet = (item) => {
