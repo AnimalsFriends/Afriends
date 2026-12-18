@@ -6,22 +6,22 @@ export const catalogPath = "/servicios/";
 export const servicePath = (slug) => `${catalogPath}${slug}/`;
 export const imagePath = (id) => `/media/servicios/${id}/imagen.jpg`;
 
-const photo = (file, alt, width = 1280, height = 714) => ({
-  path: `/assets/img/services/${file}.jpg`, alt, width, height,
+const photo = (file, alt, width = 1280, height = 714, format = "avif") => ({
+  path: `/assets/img/services/${file}.${format}`, alt, width, height,
 });
 
 const photos = new Map([
-  ["colegio-canino-con-ruta", [photo("colegio", "Perros jugando en el colegio canino")]],
-  ["hotel-canino", [photo("hotel", "Un perro descansa en el hotel canino")]],
+  ["colegio-canino-con-ruta", [photo("colegio-canina", "Perros participando en actividades del colegio canino")]],
+  ["hotel-canino", [photo("hotel-canino", "Un perro descansa en el hotel canino")]],
   ["bano-canino", [photo("banos", "Un perro durante su baño")]],
-  ["peluqueria-canina", [photo("peluqueria", "Un perro durante su sesión de peluquería")]],
+  ["peluqueria-canina", [photo("peluqueria", "Un perro durante su sesión de peluquería", 1280, 714, "jpg")]],
   ["bano-y-peluqueria-canina", [
     photo("banos", "Un perro durante su baño"),
     photo("peluqueria", "Un perro durante su sesión de peluquería"),
   ]],
-  ["guarderia-canina", [photo("guarderia-canina", "Una cuidadora acompaña a dos perros al aire libre", 832, 832)]],
+  ["guarderia-canina", [photo("guarderia-canina", "Una cuidadora acompaña a dos perros al aire libre", 832, 832, "jpg")]],
   ["adiestramiento-canino", [photo("adiestramiento-canino", "Una entrenadora ofrece un premio a un perro sentado", 832, 832)]],
-  ["atencion-veterinaria", [photo("atencion-veterinaria", "Una veterinaria examina a un perro con un estetoscopio", 832, 832)]],
+  ["atencion-veterinaria", [photo("veterinaria-canina", "Una veterinaria examina a un perro durante una revisión", 832, 832)]],
 ]);
 
 function servicePhotos(item) {
@@ -41,7 +41,7 @@ const renderImage = (src, alt, width, height, eager) =>
 function image(item, eager = false) {
   const fallback = fallbackCatalogPhoto(item);
   if (item.image_revision) return renderImage(imagePath(item.id), item.image_alt, 800, 600, eager);
-  return fallback ? renderImage(imagePath(item.id), fallback.alt, fallback.width, fallback.height, eager) : "";
+  return fallback ? renderImage(fallback.path, fallback.alt, fallback.width, fallback.height, eager) : "";
 }
 
 export function serviceContent(item, previewImage) {
@@ -88,7 +88,9 @@ export function renderCatalog(origin, items, item, previewImage) {
   const title = `${heading} | ${business}`;
   const canonical = new URL(item ? servicePath(item.slug) : catalogPath, origin).href;
   const fallback = item && fallbackCatalogPhoto(item);
-  const media = item && !isEditorPreview && (item.image_revision || fallback) ? new URL(imagePath(item.id), origin).href : "";
+  const media = item && !isEditorPreview && (item.image_revision || fallback)
+    ? new URL(item.image_revision ? imagePath(item.id) : fallback.path, origin).href
+    : "";
   const alt = item?.image_revision ? item.image_alt : fallback?.alt;
   const crumbs = item
     ? `<a href="${catalogPath}">Servicios</a><span aria-current="page">${esc(heading)}</span>`
