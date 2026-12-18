@@ -94,7 +94,7 @@ test("la portada enlaza solo fichas publicadas y conserva la ruta actual tras un
   for (const slug of ["adiestramiento-canino", "atencion-veterinaria"]) {
     assert.ok(additionalCards.includes(`href="/servicios/${slug}/"`));
   }
-  assert.match(additionalCards, /Cuidado diurno/);
+  assert.doesNotMatch(additionalCards, /Cuidado diurno/);
   assert.ok(additionalCards.includes('src="/assets/img/services/adiestramiento-canino.avif"'));
   assert.ok(additionalCards.includes('src="/assets/img/services/accesorios.avif"'));
   assert.ok(additionalCards.includes("Accesorios para mascotas"));
