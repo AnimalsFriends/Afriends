@@ -141,7 +141,7 @@ test("Publicación aislada desde Postgres hasta el Worker", async (t) => {
   assert.equal(fallback.headers.get("Content-Type"), "image/jpeg");
   assert.deepEqual(Buffer.from(await fallback.arrayBuffer()), binary);
   const fallbackPage = await (await get("/servicios/colegio-con-transporte/")).text();
-  assert.ok(fallbackPage.includes(`src="${media}"`));
+  assert.ok(fallbackPage.includes(`src="/assets/img/services/colegio-canina.avif"`));
   assert.match(fallbackPage, /Perros participando en actividades del colegio canino/);
   await db.exec("update empleados set activo = false");
   await assert.rejects(edit(10, "retirar"), /Permiso denegado/);
