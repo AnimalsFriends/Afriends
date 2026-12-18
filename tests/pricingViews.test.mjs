@@ -3,6 +3,7 @@ import assert from "node:assert/strict";
 import { ServicesView } from "../src/views/ServicesView.js";
 import { AdminViews } from "../src/admin/views/adminViews.js";
 import { HomeController } from "../src/controllers/HomeController.js";
+import { SiteConfigModel } from "../src/models/SiteConfigModel.js";
 import { db } from "../src/services/supabase.js";
 
 const category = (tipoPrecio, precio) => ({
@@ -79,6 +80,7 @@ test("la portada enlaza solo fichas publicadas y conserva la ruta actual tras un
       id: "11111111-2222-4333-8444-555555555555", image_revision: "rev-1",
       image_alt: "Perros atendidos en la guardería", description: "Cuidado diurno", },
     { slug: "bano-canino", paths: [], title: "Baño canino" },
+    { slug: "bano-y-peluqueria-canina", paths: [], title: "Baño y peluquería canina" },
     { slug: "peluqueria-canina", paths: [], title: "Peluquería canina" },
     { slug: "adiestramiento-canino", paths: [], title: "Adiestramiento canino" },
     { slug: "atencion-veterinaria", paths: [], title: "Atención veterinaria" },
@@ -101,6 +103,13 @@ test("la portada enlaza solo fichas publicadas y conserva la ruta actual tras un
   assert.ok(additionalCards.includes("wa.me/573123044174"));
   assert.doesNotMatch(additionalCards, /guarderia-canina/);
   assert.doesNotMatch(additionalCards, /colegio|otro-sitio|bano-y-peluqueria-canina/);
+  const quoteState = await home.quoteState(SiteConfigModel.fromDefaults());
+  const quoteIds = quoteState.categorias.map(({ id }) => id);
+  assert.deepEqual(quoteIds, [
+    "banos", "colegio", "hotel", "peluqueria", "guarderia",
+    "banos-peluqueria", "adiestramiento", "veterinaria", "accesorios",
+  ]);
+  assert.equal(new Set(quoteIds).size, quoteIds.length);
   catalog.mock.mockImplementation(async () => { throw new Error("Sin conexión"); });
   await assert.doesNotReject(home.linkPublishedServices());
   assert.match(ServicesView.cards([category("fijo", 10000)], "COP"), /href="#cotizador" data-goto-category="servicio"/);
