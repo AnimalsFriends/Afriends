@@ -32,15 +32,15 @@ test("tarjetas públicas no presentan un precio desconocido como cero", () => {
 
 test("las cuatro categorías de servicio usan las fotografías ilustrativas proporcionadas", () => {
   const cases = [
-    ["banos", "assets/img/services/banos.jpg"],
-    ["colegio", "assets/img/services/colegio.jpg"],
-    ["hotel", "assets/img/services/hotel.jpg"],
-    ["peluqueria", "assets/img/services/peluqueria.jpg"]
+    ["banos", "assets/img/services/banos.avif", "Perro durante su rutina de baño"],
+    ["colegio", "assets/img/services/colegio-canina.avif", "Perros participando en actividades del colegio canino"],
+    ["hotel", "assets/img/services/hotel-canino.avif", "Perro descansando en el hotel canino"],
+    ["peluqueria", "assets/img/services/peluqueria-canina.avif", "Perro después de su sesión de peluquería"]
   ];
-  for (const [id, src] of cases) {
+  for (const [id, src, alt] of cases) {
     const html = ServicesView.cards([{ ...category("cotizar", null), id }], "COP");
-    assert.match(html, new RegExp(`src="${src}"`));
-    assert.match(html, /alt="Imagen ilustrativa/);
+    assert.ok(html.includes(`src="${src}"`));
+    assert.ok(html.includes(`alt="${alt}"`));
   }
 });
 
@@ -76,7 +76,8 @@ test("la portada enlaza solo fichas publicadas y conserva la ruta actual tras un
     { slug: "bano-y-peluqueria-canina", paths: [], title: "Baño y peluquería canina" },
     { slug: "//otro-sitio", paths: ["hotel-canino"] },
     { slug: "guarderia-canina", paths: [], title: "Guardería canina",
-      id: "11111111-2222-4333-8444-555555555555", description: "Cuidado diurno", },
+      id: "11111111-2222-4333-8444-555555555555", image_revision: "rev-1",
+      image_alt: "Perros atendidos en la guardería", description: "Cuidado diurno", },
     { slug: "bano-canino", paths: [], title: "Baño canino" },
     { slug: "peluqueria-canina", paths: [], title: "Peluquería canina" },
     { slug: "adiestramiento-canino", paths: [], title: "Adiestramiento canino" },
@@ -95,6 +96,7 @@ test("la portada enlaza solo fichas publicadas y conserva la ruta actual tras un
   }
   assert.match(additionalCards, /Cuidado diurno/);
   assert.ok(additionalCards.includes('src="/media/servicios/11111111-2222-4333-8444-555555555555/imagen.jpg"'));
+  assert.ok(additionalCards.includes('src="/assets/img/services/adiestramiento-canino.avif"'));
   assert.ok(additionalCards.includes('href="/servicios/guarderia-canina/#cotizador"'));
   assert.doesNotMatch(additionalCards, /colegio|otro-sitio|bano-y-peluqueria-canina/);
   catalog.mock.mockImplementation(async () => { throw new Error("Sin conexión"); });
