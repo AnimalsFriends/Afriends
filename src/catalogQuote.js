@@ -19,7 +19,7 @@ export function catalogQuoteState(state, paths, title) {
 
   if (matched.length) return { ...state, categorias: matched, assetBase: "/" };
 
-  const id = "ficha-" + paths[0];
+  const id = candidates[0] || "ficha-" + paths[0];
   const category = {
     id,
     tipo: "normal",
