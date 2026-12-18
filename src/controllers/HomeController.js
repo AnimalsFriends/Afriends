@@ -76,6 +76,8 @@ export class HomeController {
         tituloPanel: "Accesorios para mascotas",
         servicios: [{ id: "accesorios", nombre: "Accesorios para mascotas", tipoPrecio: "cotizar", precio: null }] });
     }
+    const categoryOrder = ["banos", "colegio", "hotel", "peluqueria", "guarderia", "banos-peluqueria", "adiestramiento", "veterinaria", "accesorios"];
+    categories.sort((a, b) => categoryOrder.indexOf(a.id) - categoryOrder.indexOf(b.id));
     return { ...state, categorias: categories };
   }
 
