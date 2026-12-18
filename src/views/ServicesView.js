@@ -69,9 +69,14 @@ export const ServicesView = {
       const { id, slug, title, description, image_revision, image_alt } = entry;
       const fallback = fallbackCatalogPhoto(entry);
       const url = esc(servicePath(slug));
-      const media = (image_revision || fallback) && typeof id === "string" && /^[\da-f-]{36}$/i.test(id)
-        ? `<img class="service-card__image" src="${imagePath(id)}" alt="${esc(image_revision ? image_alt : fallback.alt)}"
-            width="${image_revision ? 800 : fallback.width}" height="${image_revision ? 600 : fallback.height}" loading="lazy" decoding="async">`
+      const hasUploadedImage = Boolean(image_revision) && typeof id === "string" && /^[\da-f-]{36}$/i.test(id);
+      const mediaSrc = hasUploadedImage ? imagePath(id) : fallback?.path;
+      const mediaAlt = hasUploadedImage ? image_alt : fallback?.alt;
+      const mediaWidth = hasUploadedImage ? 800 : fallback?.width;
+      const mediaHeight = hasUploadedImage ? 600 : fallback?.height;
+      const media = mediaSrc
+        ? `<img class="service-card__image" src="${esc(mediaSrc)}" alt="${esc(mediaAlt)}"
+            width="${mediaWidth}" height="${mediaHeight}" loading="lazy" decoding="async">`
         : "";
       return `
       <li data-catalog-extra>
