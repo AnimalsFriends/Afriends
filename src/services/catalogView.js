@@ -14,10 +14,10 @@ const photos = new Map([
   ["colegio-canino-con-ruta", [photo("colegio-canina", "Perros participando en actividades del colegio canino")]],
   ["hotel-canino", [photo("hotel-canino", "Un perro descansa en el hotel canino")]],
   ["bano-canino", [photo("banos", "Un perro durante su baño")]],
-  ["peluqueria-canina", [photo("peluqueria", "Un perro durante su sesión de peluquería", 1280, 714, "jpg")]],
+  ["peluqueria-canina", [photo("peluqueria-canina", "Un perro durante su sesión de peluquería")]],
   ["bano-y-peluqueria-canina", [
     photo("banos", "Un perro durante su baño"),
-    photo("peluqueria", "Un perro durante su sesión de peluquería"),
+    photo("peluqueria-canina", "Un perro durante su sesión de peluquería"),
   ]],
   ["guarderia-canina", [photo("guarderia-canina", "Una cuidadora acompaña a dos perros al aire libre", 832, 832, "jpg")]],
   ["adiestramiento-canino", [photo("adiestramiento-canino", "Una entrenadora ofrece un premio a un perro sentado", 832, 832)]],
