@@ -16,8 +16,8 @@ const SERVICE_MEDIA = Object.freeze({
   },
   peluqueria: {
     icon: "img/icon/hairdressers%20shop.png",
-    image: "https://images.unsplash.com/photo-1583337130417-3346a1be7dee?auto=format&fit=crop&fm=webp&w=960&q=82",
-    alt: "Perro con el pelaje cuidado después de peluquería"
+    image: "assets/img/services/peluqueria-canina.avif",
+    alt: "Perro después de su sesión de peluquería"
   },
   adiestramiento: {
     icon: "img/icon/accessories.png",
