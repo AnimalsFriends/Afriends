@@ -76,14 +76,14 @@ test("Publicación aislada desde Postgres hasta el Worker", async (t) => {
     });
     return Response.json(rows);
   });
-  const binary = await readFile(new URL("../assets/img/services/colegio.jpg", import.meta.url));
-  const secondImage = await readFile(new URL("../assets/img/services/hotel.jpg", import.meta.url));
+  const binary = await readFile(new URL("../assets/img/services/colegio-canina.avif", import.meta.url));
+  const secondImage = await readFile(new URL("../assets/img/services/hotel-canino.avif", import.meta.url));
   const photos = new Map([[image, binary], [replacement, secondImage]]);
   const env = {
     SUPABASE_URL: "http://isolated.invalid", SUPABASE_ANON_KEY: "local",
     CATALOG_STORAGE_READER_EMAIL: "reader@example.invalid", CATALOG_STORAGE_READER_PASSWORD: "local",
-    ASSETS: { fetch: (request) => new URL(request.url).pathname === "/assets/img/services/colegio.jpg"
-      ? new Response(binary, { headers: { "Content-Type": "image/jpeg" } })
+    ASSETS: { fetch: (request) => new URL(request.url).pathname === "/assets/img/services/colegio-canina.avif"
+      ? new Response(binary, { headers: { "Content-Type": "image/avif" } })
       : new Response("<urlset></urlset>") },
   };
   const get = (path) => worker.fetch(new Request(origin + path), env);
@@ -142,7 +142,7 @@ test("Publicación aislada desde Postgres hasta el Worker", async (t) => {
   assert.deepEqual(Buffer.from(await fallback.arrayBuffer()), binary);
   const fallbackPage = await (await get("/servicios/colegio-con-transporte/")).text();
   assert.ok(fallbackPage.includes(`src="${media}"`));
-  assert.match(fallbackPage, /Perros jugando en el colegio canino/);
+  assert.match(fallbackPage, /Perros participando en actividades del colegio canino/);
   await db.exec("update empleados set activo = false");
   await assert.rejects(edit(10, "retirar"), /Permiso denegado/);
   unavailable = true;
