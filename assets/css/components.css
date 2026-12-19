@@ -140,13 +140,28 @@
 }
 
 /* Pestañas (ARIA tablist) */
-.quote-tabs { display: flex; flex-wrap: wrap; gap: var(--sp-2); margin-bottom: var(--sp-5); }
+.quote-tabs {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  grid-auto-rows: 1fr;
+  gap: var(--sp-2);
+  margin-bottom: var(--sp-5);
+}
 .quote-tab {
-  display: inline-flex; align-items: center; gap: var(--sp-2);
-  min-height: var(--tap-min); padding: var(--sp-2) var(--sp-4); cursor: pointer;
-  font: inherit; font-weight: 700; color: var(--color-text); background: var(--color-surface);
+  display: flex; align-items: center; gap: var(--sp-2);
+  width: 100%; min-width: 0; min-height: var(--tap-min);
+  padding: var(--sp-2) var(--sp-3); cursor: pointer;
+  text-align: left; font: inherit; font-weight: 700;
+  color: var(--color-text); background: var(--color-surface);
   border: 2px solid var(--color-border); border-radius: var(--radius-md);
   transition: background-color .15s ease, border-color .15s ease;
+}
+.quote-tab > span { min-width: 0; }
+@media (max-width: 52rem) {
+  .quote-tabs { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@media (max-width: 34rem) {
+  .quote-tabs { grid-template-columns: minmax(0, 1fr); }
 }
 .quote-tab__icon { width: 2rem; height: 2rem; object-fit: contain; flex: none; }
 .quote-tab:hover { border-color: var(--color-accent); }
