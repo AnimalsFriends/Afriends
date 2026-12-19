@@ -9,13 +9,16 @@ import { formatMoney } from "../utils/format.js";
 import { SiteConfigModel } from "../models/SiteConfigModel.js";
 import { fallbackCatalogPhoto, imagePath, servicePath } from "../services/catalogView.js";
 import { PRICE_TYPE } from "../shared/pricing.js";
+import { whatsappUrl } from "../utils/whatsapp.js";
 
 const IMAGE_TONES = { banos: "bath", colegio: "school", hotel: "hotel", peluqueria: "groom" };
 const SERVICE_IMAGES = {
-  banos: { src: "assets/img/services/banos.jpg", alt: "Imagen ilustrativa de un perro durante su baño" },
-  colegio: { src: "assets/img/services/colegio.jpg", alt: "Imagen ilustrativa de perros jugando en el colegio canino" },
-  hotel: { src: "assets/img/services/hotel.jpg", alt: "Imagen ilustrativa de un perro descansando en el hotel" },
-  peluqueria: { src: "assets/img/services/peluqueria.jpg", alt: "Imagen ilustrativa de un perro durante su peluquería" }
+  banos: { src: "assets/img/services/banos.avif", alt: "Perro durante su rutina de baño" },
+  colegio: { src: "assets/img/services/colegio-canina.avif", alt: "Perros participando en actividades del colegio canino" },
+  hotel: { src: "assets/img/services/hotel-canino.avif", alt: "Perro descansando en el hotel canino" },
+  peluqueria: { src: "assets/img/services/peluqueria-canina.avif", alt: "Perro después de su sesión de peluquería" },
+  adiestramiento: { src: "assets/img/services/adiestramiento-canino.avif", alt: "Perro en una sesión de adiestramiento" },
+  veterinaria: { src: "assets/img/services/veterinaria-canina.avif", alt: "Perro durante una revisión veterinaria" }
 };
 
 const renderBullet = (item) => {
@@ -63,14 +66,34 @@ const renderCard = (cat, currency) => {
 };
 
 export const ServicesView = {
+  accessoriesCard() {
+    return `
+      <li data-catalog-extra data-service-accessories>
+        <article class="card">
+          <img class="service-card__image" src="/assets/img/services/accesorios.avif"
+            alt="Accesorios para mascotas" width="1280" height="714" loading="lazy" decoding="async">
+          <h3 class="card__title">Accesorios para mascotas</h3>
+          <p class="card__text">Encuentra opciones para acompañar el cuidado diario de tu mascota.</p>
+          <div class="card__actions">
+            <a class="card__link" href="#cotizador" data-goto-category="accesorios"
+              aria-label="Cotizar accesorios para mascotas">Cotizar accesorios</a>
+          </div>
+        </article>
+      </li>`;
+  },
   extraCards(entries) {
     return entries.map((entry) => {
       const { id, slug, title, description, image_revision, image_alt } = entry;
       const fallback = fallbackCatalogPhoto(entry);
       const url = esc(servicePath(slug));
-      const media = (image_revision || fallback) && typeof id === "string" && /^[\da-f-]{36}$/i.test(id)
-        ? `<img class="service-card__image" src="${imagePath(id)}" alt="${esc(image_revision ? image_alt : fallback.alt)}"
-            width="${image_revision ? 800 : fallback.width}" height="${image_revision ? 600 : fallback.height}" loading="lazy" decoding="async">`
+      const hasUploadedImage = Boolean(image_revision) && typeof id === "string" && /^[\da-f-]{36}$/i.test(id);
+      const mediaSrc = hasUploadedImage ? imagePath(id) : fallback?.path;
+      const mediaAlt = hasUploadedImage ? image_alt : fallback?.alt;
+      const mediaWidth = hasUploadedImage ? 800 : fallback?.width;
+      const mediaHeight = hasUploadedImage ? 600 : fallback?.height;
+      const media = mediaSrc
+        ? `<img class="service-card__image" src="${esc(mediaSrc)}" alt="${esc(mediaAlt)}"
+            width="${mediaWidth}" height="${mediaHeight}" loading="lazy" decoding="async">`
         : "";
       return `
       <li data-catalog-extra>
