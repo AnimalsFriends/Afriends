@@ -46,7 +46,7 @@ export class SiteConfigModel {
       .map((cat) => ({
         ...cat,
         id: slug(cat.id),
-        tarjeta: { ...serviceMedia(slug(cat.id)), ...(cat.tarjeta ?? {}) },
+        tarjeta: SiteConfigModel.normalizeCardMedia(cat),
         servicios: (cat.servicios ?? [])
           .filter((svc) => svc && svc.activo !== false)
           .map((svc) => ({ ...svc, id: slug(svc.id), ...normalizePrice(svc) }))
@@ -54,6 +54,20 @@ export class SiteConfigModel {
       .filter((cat) => cat.id && cat.servicios.length > 0);
 
     return { negocio, categorias };
+  }
+
+  static normalizeCardMedia(category) {
+    const media = serviceMedia(slug(category.id));
+    const configured = category.tarjeta ?? {};
+    const isSamplePhoto = typeof configured.image === "string"
+      && configured.image.includes("images.unsplash.com")
+      && media.image?.startsWith("assets/img/services/");
+
+    return {
+      ...media,
+      ...configured,
+      ...(isSamplePhoto ? { image: media.image, alt: media.alt } : {})
+    };
   }
 
   /** Precio más bajo publicado de una categoría; null cuando no hay precio conocido. */

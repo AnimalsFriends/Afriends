@@ -42,7 +42,8 @@ try {
   let quote = null;
   if (quoteModule) {
     const { QuoteController } = await quoteModule;
-    quote = new QuoteController({ root: quoteRoot, state });
+    const quoteState = home ? await home.quoteState(state) : state;
+    quote = new QuoteController({ root: quoteRoot, state: quoteState });
     quote.init();
     // Los enlaces "Cotizar este servicio" de las tarjetas abren la categoría correspondiente
     byId("servicios")?.addEventListener("click", (event) => {
