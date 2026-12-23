@@ -8,24 +8,18 @@ const categoryOptions = {
   "hotel-canino": ["hotel"],
   "bano-canino": ["banos"],
   "peluqueria-canina": ["peluqueria"],
-  "bano-y-peluqueria-canina": ["banos", "peluqueria"],
+  "bano-y-peluqueria-canina": ["banos-peluqueria"],
   "adiestramiento-canino": ["adiestramiento", "entrenamiento"],
   "atencion-veterinaria": ["veterinaria"],
 };
 
 export function catalogQuoteState(state, paths, title) {
-  const candidates = paths.flatMap((path) => categoryOptions[path] ?? []);
-  const selected = candidates.find((id) => state.categorias.some((category) => category.id === id));
+  const candidates = [...new Set(paths.flatMap((path) => categoryOptions[path] ?? []))];
+  const matched = candidates.map((id) => state.categorias.find((category) => category.id === id)).filter(Boolean);
 
-  if (selected) {
-    const categorias = [
-      state.categorias.find((category) => category.id === selected),
-      ...state.categorias.filter((category) => category.id !== selected),
-    ];
-    return { ...state, categorias, assetBase: "/" };
-  }
+  if (matched.length) return { ...state, categorias: matched, assetBase: "/" };
 
-  const id = "ficha-" + paths[0];
+  const id = candidates[0] || "ficha-" + paths[0];
   const category = {
     id,
     tipo: "normal",
@@ -33,7 +27,7 @@ export function catalogQuoteState(state, paths, title) {
     tituloPanel: title,
     servicios: [{ id, nombre: title, tipoPrecio: PRICE_TYPE.QUOTE, precio: null }],
   };
-  return { ...state, categorias: [category, ...state.categorias], assetBase: "/" };
+  return { ...state, categorias: [category], assetBase: "/" };
 }
 
 const root = globalThis.document?.getElementById("quote-root");

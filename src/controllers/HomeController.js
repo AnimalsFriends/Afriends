@@ -8,6 +8,17 @@ import { mount } from "../utils/dom.js";
 import { db, isSupabaseConfigured } from "../services/supabase.js";
 
 const COMBINED_GROOMING_SLUG = "bano-y-peluqueria-canina";
+const CATEGORY_OPTIONS = {
+  "guarderia-canina": ["guarderia"],
+  "colegio-canino-con-ruta": ["colegio"],
+  "hotel-canino": ["hotel"],
+  "bano-canino": ["banos"],
+  "peluqueria-canina": ["peluqueria"],
+  "bano-y-peluqueria-canina": ["banos-peluqueria"],
+  "adiestramiento-canino": ["adiestramiento", "entrenamiento"],
+  "atencion-veterinaria": ["veterinaria"],
+};
+const CATALOG_QUERY = "select=id,slug,paths,image_revision,image_alt,title:content->>title,description:content->>description";
 const SERVICE_SLUGS = {
   banos: "bano-canino",
   colegio: "colegio-canino-con-ruta",
@@ -21,6 +32,7 @@ const SERVICE_SLUGS = {
 export class HomeController {
   constructor({ servicesList }) {
     this.servicesList = servicesList;
+    this.catalogPromise = null;
   }
 
   render({ categorias, negocio }) {
@@ -29,14 +41,48 @@ export class HomeController {
     if (isSupabaseConfigured()) void this.linkPublishedServices();
   }
 
-  async linkPublishedServices() {
-    let entries;
-    try {
-      entries = await db.select("catalogo_publicado", "select=id,slug,paths,image_revision,image_alt,title:content->>title,description:content->>description");
-    } catch {
-      return;
+  loadCatalog() {
+    if (!this.catalogPromise) {
+      this.catalogPromise = db.select("catalogo_publicado", CATALOG_QUERY)
+        .then((entries) => Array.isArray(entries) ? entries : [])
+        .catch(() => []);
     }
-    if (!Array.isArray(entries)) return;
+    return this.catalogPromise;
+  }
+
+  async quoteState(state) {
+    const entries = await this.loadCatalog();
+    const categories = [...state.categorias];
+    const known = new Set(categories.map(({ id }) => id));
+    const accessoryAvailable = entries.some(({ slug, title }) =>
+      slug === "guarderia-canina" && typeof title === "string" && title.trim(),
+    );
+
+    for (const entry of entries) {
+      if (typeof entry?.slug !== "string" || !/^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(entry.slug)) continue;
+      const candidates = CATEGORY_OPTIONS[entry.slug] ?? [];
+      const missing = candidates.filter((id) => !known.has(id));
+      if (!missing.length) continue;
+      const id = missing[0];
+      const title = typeof entry.title === "string" && entry.title.trim() ? entry.title.trim() : id;
+      categories.push({ id, tipo: "normal", pestana: title, tituloPanel: title,
+        descripcionPanel: entry.description || "",
+        servicios: [{ id: entry.slug, nombre: title, tipoPrecio: "cotizar", precio: null }] });
+      known.add(id);
+    }
+
+    if (accessoryAvailable && !known.has("accesorios")) {
+      categories.push({ id: "accesorios", tipo: "normal", pestana: "Accesorios",
+        tituloPanel: "Accesorios para mascotas",
+        servicios: [{ id: "accesorios", nombre: "Accesorios para mascotas", tipoPrecio: "cotizar", precio: null }] });
+    }
+    const categoryOrder = ["banos", "colegio", "hotel", "peluqueria", "guarderia", "banos-peluqueria", "adiestramiento", "veterinaria", "accesorios"];
+    categories.sort((a, b) => categoryOrder.indexOf(a.id) - categoryOrder.indexOf(b.id));
+    return { ...state, categorias: categories };
+  }
+
+  async linkPublishedServices() {
+    const entries = await this.loadCatalog();
 
     const byPath = new Map();
     const published = [];
@@ -89,9 +135,14 @@ export class HomeController {
     }
 
     this.servicesList.querySelectorAll("[data-catalog-extra]").forEach((item) => item.remove());
-    this.servicesList.insertAdjacentHTML("beforeend", ServicesView.extraCards(
-      published.filter(({ slug, title }) => !linked.has(slug) && typeof title === "string" && title.trim()),
-    ));
+    const hasDaycare = published.some(({ slug, title }) =>
+      slug === "guarderia-canina" && typeof title === "string" && title.trim(),
+    );
+    const extraServices = published.filter(({ slug, title }) =>
+      slug !== "guarderia-canina" && !linked.has(slug) && typeof title === "string" && title.trim(),
+    );
+    const accessories = hasDaycare ? ServicesView.accessoriesCard() : "";
+    this.servicesList.insertAdjacentHTML("beforeend", ServicesView.extraCards(extraServices) + accessories);
   }
 
   renderError() {

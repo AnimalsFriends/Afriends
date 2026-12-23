@@ -581,3 +581,36 @@ body.adm { padding-bottom: 7rem; font-size: 1rem; }
 .catalog-admin-actions { display: flex; flex-wrap: wrap; gap: 0.5rem; margin-block: 0.5rem; }
 .catalog-preview-scroll { overflow-x: auto; }
 .catalog-preview-scroll iframe { display: block; height: 65vh; border: 1px solid currentColor; }
+
+@media (max-width: 54rem) {
+  body.adm { overflow-x: hidden; padding-bottom: calc(10rem + env(safe-area-inset-bottom)); }
+  .adm-top__in { width: 100%; padding-inline: max(12px, env(safe-area-inset-left)); }
+  .adm-top__actions { width: 100%; justify-content: space-between; gap: 8px; }
+  #adm-userbox { min-width: 0; max-width: 100%; flex-wrap: wrap; }
+  .adm-user { min-width: 0; overflow-wrap: anywhere; }
+  .adm-wrap { display: block; width: 100%; max-width: 100%; min-width: 0; padding: 14px 12px calc(24px + env(safe-area-inset-bottom)); }
+  .adm-shell, .adm-content { display: block; width: 100%; min-width: 0; }
+  .adm-nav-toggle { width: 100%; justify-content: space-between; margin-bottom: 10px; text-align: left; }
+  .adm-sidebar[data-open="true"] { width: 100%; max-height: min(62dvh, 32rem); overflow-y: auto; overscroll-behavior: contain; }
+  .adm-content > *, #adm-panel, #adm-note { max-width: 100%; min-width: 0; }
+  .adm-card { padding: 14px; }
+  .adm-tab, .adm-btn { min-height: 44px; }
+  .adm-inline { white-space: normal; }
+  .adm-item { flex-wrap: wrap; align-items: stretch; }
+  .adm-item input { min-width: 0; }
+  .adm-punto { grid-template-columns: minmax(0, 1fr) auto; }
+  .adm-table-scroll, .catalog-preview-scroll { max-width: 100%; overscroll-behavior-inline: contain; }
+  .adm-searchbar > * { min-width: 0; }
+  .adm-bar { padding-bottom: env(safe-area-inset-bottom); }
+  .adm-bar__in > .adm-row .adm-btn { min-height: 48px; line-height: 1.2; white-space: normal; }
+}
+
+@media (max-width: 380px) {
+  .adm-top__in { padding-inline: 10px; }
+  .adm-top__actions { align-items: flex-start; }
+  .adm-top__actions > *, #adm-userbox { max-width: 100%; }
+  .adm-wrap { padding-inline: 10px; }
+  .adm-bar__in > .adm-row { grid-template-columns: minmax(0, 1fr); }
+  .adm-bar__in > .adm-row #adm-save { grid-column: auto; grid-row: auto; }
+  .adm-bar__in > .adm-row .adm-btn { width: 100%; }
+}
